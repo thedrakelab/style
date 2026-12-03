@@ -1,0 +1,56 @@
+name: build
+
+# Rebuilds everything from palette.yml and checks it. On pull requests it fails if the committed
+# generated files are out of date (run `python src/build.py` and commit). On main it also tests the
+# Julia package, which needs a real Julia install.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python-and-templates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci
+      - run: pip install pyyaml fonttools cairosvg colorspacious matplotlib
+      - name: Color checks (color blindness, contrast)
+        run: python src/check_colors.py
+      - name: Build
+        run: python src/build.py
+      - name: Generated text files are up to date
+        # PowerPoint files and PNGs contain timestamps / renderer differences, so they're
+        # checked by building, not by diffing.
+        run: git diff --exit-code -- palette.yml dist/matplotlib dist/latex dist/css dist/swatches python julia logo/*.svg
+      - name: Python package installs and runs
+        run: |
+          pip install .
+          cd /tmp && python $GITHUB_WORKSPACE/examples/demo_matplotlib.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: templates-and-examples
+          path: |
+            dist/powerpoint/
+            examples/out/
+
+  julia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: { version: "1" }
+      - uses: julia-actions/cache@v2
+      - name: Makie theme loads and renders
+        run: |
+          julia --project=. -e 'using Pkg; Pkg.develop(path="julia/OCDStyle"); Pkg.add("CairoMakie")'
+          julia --project=. examples/demo_makie.jl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: makie-examples
+          path: examples/out/

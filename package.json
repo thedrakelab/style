@@ -1,0 +1,8 @@
+{
+  "name": "ocd-style",
+  "private": true,
+  "description": "Builds the Ocean and Climate Dynamics PowerPoint templates (run via python src/build.py)",
+  "dependencies": {
+    "pptxgenjs": "4.0.1"
+  }
+}
