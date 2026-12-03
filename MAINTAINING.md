@@ -11,8 +11,11 @@ conda create -n ocd-style -c conda-forge python=3.12 nodejs=22 pyyaml fonttools 
 conda activate ocd-style
 pip install colorspacious
 npm ci                      # installs pptxgenjs (the PowerPoint generator) into node_modules/
+pip install -e .            # the Python package, for the example figures
 ./fonts/install.sh          # so LibreOffice/PowerPoint previews use the right fonts
 ```
+
+Build tooling stays in Python, plus the one Node dependency (pptxgenjs). Don't add other languages.
 
 ## Everyday changes
 
@@ -30,7 +33,8 @@ Build, look, commit:
 
 ```bash
 python src/build.py
-open dist/powerpoint/OCD_Talk.pptx         # check the layouts by eye
+open dist/powerpoint/OCD_Talk.pptx         # check the layouts by eye (without PowerPoint:
+                                           #   soffice --headless --convert-to pdf dist/powerpoint/OCD_Talk.pptx)
 python examples/demo_matplotlib.py         # check figures in examples/out/
 git add -A && git commit                   # commit sources AND regenerated files together
 ```
@@ -56,10 +60,10 @@ PowerPoint theme, adds slide numbers to the layouts, and saves the `.potx` copie
 
 ## Things that are easy to get wrong
 
-- **Science colors carry meaning.** warm = warming/heating, cold = cooling/advection,
-  mix = mixing. Changing what they *mean* breaks every existing talk; adjust shades only, and keep
-  `src/check_colors.py` passing (color-blind separation and text contrast).
-- **UCI gold is not a text color** on white backgrounds.
+- **Science colors carry meaning** (see the README's Colors section). Changing what they *mean*
+  breaks every existing talk; adjust shades only, and keep `src/check_colors.py` passing
+  (color-blind separation and text contrast).
+- **UCI gold is never a text color on white.**
 - **PowerPoint previews in LibreOffice are approximate.** Before releasing a template change, open
   it in real PowerPoint.
 - **Version bumps.** If you change something that alters how existing figures look, bump `version`
