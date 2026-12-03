@@ -17,8 +17,8 @@ colors:
   identity:
     blue:       "0064A4"   # UCI blue — logo ocean
     gold:       "FFD200"   # UCI gold — logo sky; fills and dark backgrounds only, never text on white
-    ice:        "F2FAFD"   # logo ice band
-    navy:       "0B1E33"   # dark backgrounds (dark title, closing slide, poster header); dark enough that the logo's blue stands out
+    ice:        "FFFFFF"   # logo ice band (pure white)
+    navy:       "0B1E33"   # dark backgrounds (dark title slide, poster header); dark enough that the logo's blue stands out
     teal:       "0B6E79"   # ocean teal
     teal_deep:  "0B4F6C"
     teal_light: "7FD1E3"

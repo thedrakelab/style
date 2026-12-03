@@ -13,7 +13,7 @@ COLORS = {
     'black': '#000000',
     'id_blue': '#0064A4',
     'id_gold': '#FFD200',
-    'id_ice': '#F2FAFD',
+    'id_ice': '#FFFFFF',
     'id_navy': '#0B1E33',
     'id_teal': '#0B6E79',
     'id_teal_deep': '#0B4F6C',

@@ -24,10 +24,11 @@ See `MAINTAINING.md` for the build graph and the change-by-change guide, and `RE
 
 ## Status (2026-12-03)
 
-First version, opened as the initial PR. Logo is final ("option 4a": gold sky, ice band on a
-gentle swell, UCI-blue ocean; see the hub repo's `decisions/2026-12-03-visual-style.md`). Dark
-backgrounds are navy `#0B1E33`.
+First version, opened as the initial PR. Logo is final ("option 4a": gold sky, a pure white
+`#FFFFFF` ice band on a gentle swell, UCI-blue ocean; see the hub repo's `decisions/`). It comes
+in color only. Dark backgrounds are navy `#0B1E33`. The closing ("Thank you") slide is white,
+with the whole logo on the right.
 
-Open: the closing ("Thank you") slide design is still being discussed. Untested: the Julia/Makie
+Untested: the Julia/Makie
 package (no Julia in the build sandbox; the `julia` CI job is its first real test) and the LuaLaTeX
 `[fonts]` path of `ocdstyle.sty` (pdfLaTeX and XeLaTeX pass). Not yet checked in real PowerPoint.

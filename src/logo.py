@@ -33,23 +33,18 @@ def poly(pts):
     return "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts) + " Z"
 
 
-def mark_group(mono=None):
-    """SVG <g> for the 100x100 mark.
-
-    mono=None: color (gold sky, ice band, blue ocean). mono="RRGGBB": one-color version with the
-    ice band knocked out (transparent), for single-color printing or embossing.
-    """
+def mark_group():
+    """SVG <g> for the 100x100 mark: gold sky, white ice band, blue ocean."""
     top, bot = swell(ICE_TOP), swell(ICE_TOP + ICE_THICKNESS)
     sky = [(-10, -10), (110, -10)] + top[::-1]
     ice = top + bot[::-1]
     sea = bot + [(110, 110), (-10, 110)]
-    sky_c, ice_c, sea_c = (mono, None, mono) if mono else (ID["gold"], ID["ice"], ID["blue"])
+    sky_c, ice_c, sea_c = ID["gold"], ID["ice"], ID["blue"]
     out = ['<defs><clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath></defs>',
            '<g clip-path="url(#c)">',
-           f'<path d="{poly(sky)}" fill="#{sky_c}"/>']
-    if ice_c:
-        out.append(f'<path d="{poly(ice)}" fill="#{ice_c}"/>')
-    out += [f'<path d="{poly(sea)}" fill="#{sea_c}"/>', "</g>"]
+           f'<path d="{poly(sky)}" fill="#{sky_c}"/>',
+           f'<path d="{poly(ice)}" fill="#{ice_c}"/>',
+           f'<path d="{poly(sea)}" fill="#{sea_c}"/>', "</g>"]
     return "\n".join(out)
 
 
@@ -78,12 +73,10 @@ def main():
     serif = ROOT / "fonts" / "SourceSerif4-Semibold.ttf"
     files = {}
     files["mark.svg"] = svg(100, 100, mark_group())
-    files["mark-white.svg"] = svg(100, 100, mark_group(mono="FFFFFF"))
-    files["mark-ink.svg"] = svg(100, 100, mark_group(mono=NE["ink"]))
 
     name = PAL["name"]
     for suffix, txt in (("", NE["ink"]), ("-white", "FFFFFF")):
-        m = mark_group() if suffix == "" else mark_group()  # color mark on both
+        m = mark_group()  # color mark on both
         # Horizontal: mark + one line of text
         t, w = text_path(name, serif, 46, 124, 66, txt)
         files[f"horizontal{suffix}.svg"] = svg(124 + w + 4, 100, f'<g>{m}</g>\n{t}')

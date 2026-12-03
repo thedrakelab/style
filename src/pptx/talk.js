@@ -137,10 +137,10 @@ ackObjs.push(ph({ name: "funders", type: "pic", x: 1.67, y: 6.0, w: 10, h: 1.0 }
 layout("Acknowledgments", ackObjs);
 
 layout("Questions", [
-  { image: { path: logo("mark.png"), x: 9.0, y: 1.9, w: 3.2, h: 3.2 } },
-  ph({ name: "title", type: "title", x: 1, y: 1.6, w: 7.2, h: 1.3, fontSize: 44, color: NE.white, align: "left", valign: "bottom", margin: 0 }, "Thank you!"),
-  ph({ name: "body", type: "body", x: 1, y: 3.1, w: 7.2, h: 3.0, fontSize: 18, color: ID.teal_light, valign: "top", margin: 0 }, "Contact, website, code links"),
-], ID.navy);
+  { image: { path: logo("mark.png"), x: W - 1.1 - 3.5, y: (7.5 - 3.5) / 2, w: 3.5, h: 3.5 } },
+  ph({ name: "title", type: "title", x: 0.9, y: 2.0, w: 7.0, h: 1.3, fontSize: 54, bold: true, color: C.text1, align: "left", valign: "bottom", margin: 0 }, "Thank you!"),
+  ph({ name: "body", type: "body", x: 0.9, y: 3.5, w: 7.0, h: 2.5, fontSize: 22, color: ID.teal, valign: "top", margin: 0 }, "Name\nEmail\nWebsite or code links"),
+]);
 
 layout("Backup Divider", [
   ph({ name: "label", type: "body", x: 1, y: 2.6, w: 11.33, h: 0.5, fontSize: 18, color: C.text2, bold: true, valign: "bottom", margin: 0 }, "Backup slides"),
@@ -242,7 +242,7 @@ sl.addText("Acknowledgments", { placeholder: "title" });
 sl = s("Questions", "Closing");
 sl.addText("Thank you!", { placeholder: "title" });
 sl.addText([
-  run("Henri F. Drake", { bold: true, color: NE.white, breakLine: true }),
+  run("Henri F. Drake", { breakLine: true }),
   run("hfdrake@uci.edu", { breakLine: true }),
   run("thedrakelab.github.io", { hyperlink: { url: P.website } }),
 ], { placeholder: "body" });

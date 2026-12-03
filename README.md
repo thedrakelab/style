@@ -42,7 +42,7 @@ The palette has two layers.
 
 | | | |
 |---|---|---|
-| ![](dist/swatches/FFD200.svg) UCI gold `#FFD200` (logo sky) | ![](dist/swatches/F2FAFD.svg) ice `#F2FAFD` (logo ice band) | ![](dist/swatches/0064A4.svg) UCI blue `#0064A4` (logo ocean) |
+| ![](dist/swatches/FFD200.svg) UCI gold `#FFD200` (logo sky) | ![](dist/swatches/FFFFFF.svg) white `#FFFFFF` (logo ice band) | ![](dist/swatches/0064A4.svg) UCI blue `#0064A4` (logo ocean) |
 | ![](dist/swatches/0B1E33.svg) navy `#0B1E33` (dark backgrounds) | ![](dist/swatches/0B6E79.svg) ocean teal `#0B6E79` (section labels, poster headings) | ![](dist/swatches/7FD1E3.svg) light teal `#7FD1E3` (secondary text on navy) |
 
 **Science colors** have fixed meanings, so an audience learns them once and can follow them
