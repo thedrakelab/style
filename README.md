@@ -4,6 +4,9 @@ One place for the lab's look: colors, fonts, logo, PowerPoint talk and poster te
 matching figure styles for matplotlib and Makie, LaTeX colors and website CSS. Every file is
 generated from [`palette.yml`](palette.yml), so changing a color or font there changes it everywhere.
 
+None of this is a rule. Use it as a starting point, and reach for it when a shared look matters,
+such as a collaborative paper or a group talk. Change anything that doesn't suit your figure.
+
 ![Ocean and Climate Dynamics logo: gold sky, a band of ice on a gentle swell, blue ocean](logo/png/horizontal.png)
 
 ## Quick start
@@ -39,27 +42,12 @@ another font and line breaks can change.
 
 ## Colors
 
-The palette has two layers.
-
 **Identity colors** are for the logo, website, title slides and poster headers:
 
 | | | |
 |---|---|---|
 | ![](dist/swatches/FFD200.svg) UCI gold `#FFD200` (logo sky) | ![](dist/swatches/FFFFFF.svg) white `#FFFFFF` (logo ice band) | ![](dist/swatches/0064A4.svg) UCI blue `#0064A4` (logo ocean) |
-| ![](dist/swatches/0B1E33.svg) navy `#0B1E33` (dark backgrounds) | ![](dist/swatches/0B6E79.svg) ocean teal `#0B6E79` (section labels, poster headings) | ![](dist/swatches/7FD1E3.svg) light teal `#7FD1E3` (secondary text on navy) |
-
-**Science colors** have fixed meanings, so an audience learns them once and can follow them
-through every slide, poster and paper:
-
-| Color | Meaning | PowerPoint | matplotlib | Makie | LaTeX |
-|---|---|---|---|---|---|
-| ![](dist/swatches/C62828.svg) `#C62828` | warming, heating, surface heat flux | Accent 1 | `COLORS["warm"]` | `COLORS.warm` | `\warm{}` |
-| ![](dist/swatches/0064A4.svg) `#0064A4` | cooling, advection, cold water | Accent 2 | `COLORS["cold"]` | `COLORS.cold` | `\cold{}` |
-| ![](dist/swatches/862D5D.svg) `#862D5D` | mixing, a third process | Accent 3 | `COLORS["mix"]` | `COLORS.mix` | `\mixing{}` |
-
-These three stay distinguishable for the common kinds of color blindness and are dark enough to
-read as text on white (`python src/check_colors.py` checks both). Still label colored lines and
-words; don't rely on color alone.
+| ![](dist/swatches/0B1E33.svg) navy `#0B1E33` (dark backgrounds) | ![](dist/swatches/7FD1E3.svg) light teal `#7FD1E3` (secondary text on navy) | |
 
 UCI gold is too light for text on white. Use it only as a fill or on dark backgrounds.
 

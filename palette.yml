@@ -21,7 +21,6 @@ colors:
     gold:       "FFD200"   # UCI gold — logo sky; fills and dark backgrounds only, never text on white
     ice:        "FFFFFF"   # logo ice band (pure white)
     navy:       "0B1E33"   # dark backgrounds (dark title slide, poster header); dark enough that the logo's blue stands out
-    teal:       "0B6E79"   # ocean teal
     teal_deep:  "0B4F6C"
     teal_light: "7FD1E3"
 
@@ -34,8 +33,8 @@ colors:
     white:   "FFFFFF"
     black:   "000000"
 
-  # --- Science: annotations and plotted quantities ------------------------
-  # Fixed meanings, so audiences learn them once. warm/cold/mix were chosen to
+  # --- Plot colors: lines, annotations and colored words ---------------------
+  # warm/cold/mix were chosen to
   # stay distinguishable under deuteranopia, protanopia and tritanopia
   # (check with `python src/check_colors.py`) and to read as text on white.
   science:
