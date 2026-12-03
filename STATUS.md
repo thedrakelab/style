@@ -1,8 +1,8 @@
 # Status
 
-## In progress
-- First version, in the initial pull request. The logo is final; the reasons for the style choices
-  are in the hub repo's `decisions/2026-12-03-visual-style.md`.
+## Done
+- 2026-12-03: first version merged. The logo and closing slide are final; the reasons for the style
+  choices are in the hub repo's `decisions/2026-12-03-visual-style.md`.
 
 ## Not yet tested
 - The Julia/Makie package passes CI but hasn't been used for real figures yet.
