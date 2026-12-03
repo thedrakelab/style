@@ -15,6 +15,7 @@ generated from [`palette.yml`](palette.yml), so changing a color or font there c
 | Style Python figures | `pip install git+https://github.com/thedrakelab/style` then `ocdstyle.use("slides")` |
 | Style Julia/Makie figures | `Pkg.add(url="https://github.com/thedrakelab/style", subdir="julia/OCDStyle")` then `set_theme!(ocd_theme(:slides))` |
 | Use lab colors in LaTeX | copy [`dist/latex/ocdstyle.sty`](dist/latex/) next to your `.tex`, `\usepackage{ocdstyle}`, then `\warm{…}`, `\cold{…}`, `\mixing{…}` |
+| See example figures (line, heatmap, globe, 3D) | [`examples/gallery/`](examples/gallery/) |
 | Use the logo | [`logo/`](logo/) (SVG) and [`logo/png/`](logo/png/) |
 | Use lab colors on a web page | [`dist/css/ocd.css`](dist/css/ocd.css) |
 

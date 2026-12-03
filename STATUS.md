@@ -7,6 +7,8 @@
 - 2026-12-03: figure math switched to Times-style (AMS/JPO look): matplotlib `mathtext.fontset: stix`,
   Makie TeX Gyre Termes via MathTeXEngine. The Makie theme now also sets PNG resolution (300 dpi
   paper, 200 dpi otherwise) and `pt_per_unit = 1`. Version 0.2.0.
+- 2026-12-03: figure gallery in `examples/gallery/` (Python + Julia, 5 figure types; PyVista and
+  GLMakie for 3D). CI renders it in software; the committed PNGs come from Henri's Mac.
 
 ## Not yet tested
 - The Julia/Makie package passes CI but hasn't been used for real figures yet.
