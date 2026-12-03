@@ -1,6 +1,6 @@
 # Figure gallery
 
-Five common kinds of figures, each made two ways: with pure-Python code
+Common kinds of figures, each made two ways: with pure-Python code
 ([`python/`](python/)) and with pure-Julia code ([`julia/`](julia/)). The scripts use the
 lab style (`ocdstyle` and `OCDStyle`) and synthetic data, so each one runs on its own without
 downloading anything. The only exception is the Python globe map, which fetches Natural Earth
@@ -63,6 +63,41 @@ down on and by its distance from Earth's center.
 | Python | Julia |
 |---|---|
 | ![](images/python_05_globe_relief_3d.png) | ![](images/julia_05_globe_relief_3d.png) |
+
+## Unstructured data (MPAS-like meshes)
+
+Models like MPAS-Ocean use an unstructured mesh in the horizontal (mostly hexagonal cells,
+centered on the points of a Delaunay triangulation) and ordinary layers in the vertical. These
+examples build a synthetic quasi-uniform mesh with [`python/mpas_like_mesh.py`](python/mpas_like_mesh.py)
+and [`julia/mpas_like_mesh.jl`](julia/mpas_like_mesh.jl) and sample the same synthetic fields as
+the examples above on it. The mesh comes back under the variable names of an MPAS mesh file
+(`lonCell`, `verticesOnCell`, `cellsOnEdge`, …), so to use real output, read those variables from
+the file instead. In Python, subtract 1 from the connectivity arrays, since MPAS counts from 1.
+
+### 6. 2D data on cells: as cells, and contoured
+
+(a) Each cell drawn as a polygon, colored by its value: what the model actually holds.
+(b) Contours on the triangles joining neighboring cell centers (`cellsOnVertex`). Makie's
+`tricontourf` has no line-and-label counterpart, so only the Python version labels isolines.
+
+[`python/06_unstructured_map.py`](python/06_unstructured_map.py) · [`julia/06_unstructured_map.jl`](julia/06_unstructured_map.jl)
+
+| Python | Julia |
+|---|---|
+| ![](images/python_06_unstructured_map.png) | ![](images/julia_06_unstructured_map.png) |
+
+### 7. 3D data on cells and layers: a block of ocean, cut out
+
+Potential temperature on the top and sides of a block of cell columns, down to the seafloor
+(each cell keeps full layers down to its depth, as with MPAS's `maxLevelCell`). The sides follow
+cell edges and every face is flat-colored by its cell's value, so nothing is interpolated. The
+camera is set by its compass direction, height angle and distance from the middle of the block.
+
+[`python/07_unstructured_block_3d.py`](python/07_unstructured_block_3d.py) · [`julia/07_unstructured_block_3d.jl`](julia/07_unstructured_block_3d.jl)
+
+| Python | Julia |
+|---|---|
+| ![](images/python_07_unstructured_block_3d.png) | ![](images/julia_07_unstructured_block_3d.png) |
 
 ## Running the scripts
 
