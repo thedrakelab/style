@@ -65,15 +65,14 @@ sections.forEach((col, ci) => {
     const concl = head === "Conclusions";
     if (concl) sl.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x - 0.3, y: y - 0.3, w: colW + 0.6, h: blockH - 0.4,
       fill: { color: NE.bg_soft }, line: { color: NE.bg_soft }, rectRadius: 0.4, objectName: "Conclusions panel" });
-    sl.addText(head, { x, y, w: colW, h: 1.0, fontSize: T.heading, bold: true, color: concl ? ID.navy : ID.teal,
+    sl.addText(head, { x, y, w: colW, h: 1.0, fontSize: T.heading, bold: true, color: concl ? ID.navy : ID.blue,
       margin: 0, valign: "top", isTextBox: true, objectName: `${head} heading` });
     sl.addText(concl
       ? [{ text: "First take-home point", options: { bullet: { type: "number" }, breakLine: true, paraSpaceAfter: 10 } },
          { text: "Second take-home point", options: { bullet: { type: "number" }, breakLine: true, paraSpaceAfter: 10 } },
          { text: "Third take-home point", options: { bullet: { type: "number" } } }]
-      : [{ text: "Two or three sentences. Colored words mark processes: " }, { text: "warming", options: { color: P.colors.science.warm, bold: true } },
-         { text: ", " }, { text: "cooling", options: { color: P.colors.science.cold, bold: true } }, { text: ", " },
-         { text: "mixing", options: { color: P.colors.science.mix, bold: true } }, { text: "." }],
+      : [{ text: "Two or three sentences. Color can " }, { text: "highlight", options: { color: P.colors.science.warm, bold: true } },
+         { text: " a key term." }],
       { x, y: y + 1.25, w: colW, h: concl ? blockH - 2.2 : 1.6, fontSize: T.body, color: NE.ink, margin: 0, valign: "top",
         isTextBox: true, objectName: `${head} text` });
     if (!concl) {

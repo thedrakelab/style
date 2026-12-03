@@ -21,7 +21,7 @@ def theme_xml(xml, pal, theme_name):
     scheme = {
         "dk1": ne["ink"], "lt1": ne["white"], "dk2": ne["muted"], "lt2": ne["bg_soft"],
         "accent1": sc["warm"], "accent2": sc["cold"], "accent3": sc["mix"], "accent4": sc["gold"],
-        "accent5": ide["teal"], "accent6": ide["navy"], "hlink": ide["blue"], "folHlink": sc["mix"],
+        "accent5": sc["sky"], "accent6": ide["navy"], "hlink": ide["blue"], "folHlink": sc["mix"],
     }
     for k, v in scheme.items():
         xml = re.sub(rf"<a:{k}>.*?</a:{k}>", f'<a:{k}><a:srgbClr val="{v}"/></a:{k}>', xml, flags=re.S)
