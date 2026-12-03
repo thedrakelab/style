@@ -1,8 +1,7 @@
 # CLAUDE.md — lab style repo
 
 Single source of truth for the Ocean and Climate Dynamics lab's visual style (PI: Henri Drake,
-UC Irvine Earth System Science). The brand name is **"Ocean and Climate Dynamics"**, with no "UCI"
-in the logo or name. `thedrakelab` is only the GitHub/website handle.
+UC Irvine Earth System Science). Repo and website handle: `thedrakelab`.
 
 ## Rules
 
