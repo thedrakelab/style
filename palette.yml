@@ -1,0 +1,74 @@
+# Ocean and Climate Dynamics — lab style: the single source of truth.
+#
+# Edit this file, then run `python src/build.py`. Every generated file in dist/,
+# python/ and julia/ is rebuilt from it. Do not hand-edit generated files.
+
+name: Ocean and Climate Dynamics
+short_name: OCD
+website: https://thedrakelab.github.io/
+
+fonts:
+  sans: Source Sans 3        # slides, posters, figures
+  serif: Source Serif 4      # website headings, letterhead
+  # TTFs live in fonts/ (SIL Open Font License); install with fonts/install.sh
+
+colors:
+  # --- Identity: logo, website, title slides, poster headers -------------
+  identity:
+    blue:       "0064A4"   # UCI blue — logo ocean
+    gold:       "FFD200"   # UCI gold — logo sky; fills and dark backgrounds only, never text on white
+    ice:        "F2FAFD"   # logo ice band
+    navy:       "0B1E33"   # dark backgrounds (dark title, closing slide, poster header); dark enough that the logo's blue stands out
+    teal:       "0B6E79"   # ocean teal
+    teal_deep:  "0B4F6C"
+    teal_light: "7FD1E3"
+
+  # --- Neutrals -----------------------------------------------------------
+  neutral:
+    ink:     "1D2733"   # body text
+    muted:   "5B6876"   # secondary text, citations
+    line:    "DDE3E9"   # rules, gridlines
+    bg_soft: "F4F7F9"   # section slides, tinted panels
+    white:   "FFFFFF"
+    black:   "000000"
+
+  # --- Science: annotations and plotted quantities ------------------------
+  # Fixed meanings, so audiences learn them once. warm/cold/mix were chosen to
+  # stay distinguishable under deuteranopia, protanopia and tritanopia
+  # (check with `python src/check_colors.py`) and to read as text on white.
+  science:
+    warm: "C62828"   # warming, heating, surface heat flux
+    cold: "0064A4"   # cooling, advection, cold water masses
+    mix:  "862D5D"   # mixing, a third process
+    gold: "B27C00"   # extra series
+    teal: "00836A"   # extra series
+    sky:  "5AA9DE"   # extra series (fills/lines only; too light for text)
+
+  # Lighter versions of the science colors for black/dark backgrounds
+  science_on_dark:
+    warm: "FF6B6B"
+    cold: "6CB8F0"
+    mix:  "E08CC8"
+    gold: "F2C14E"
+    teal: "4FD1B5"
+    sky:  "A9D8F5"
+
+# Default order for plotted lines (names refer to science/neutral colors)
+cycle: [cold, warm, teal, gold, mix, sky, muted]
+
+# Figure sizes in inches, matching the slide and poster picture boxes
+figure_sizes:
+  slide_full: [12.33, 5.55]
+  slide_wide_left: [8.4, 5.55]
+  slide_half: [6.0, 5.0]
+  poster_column: [13.0, 9.0]
+  agu_single_column: [3.74, 3.0]   # 95 mm
+  agu_double_column: [7.48, 4.5]   # 190 mm
+  ams_single_column: [3.19, 2.6]
+  ams_double_column: [6.81, 4.0]
+
+# Type sizes (points) for each output kind
+type:
+  slides:  {title: 28, body: 20, caption: 13, figure_label: 18, figure_tick: 16}
+  poster:  {title: 96, authors: 44, heading: 54, body: 32, caption: 24, figure_label: 32, figure_tick: 28}
+  paper:   {figure_label: 9, figure_tick: 8, figure_title: 10}

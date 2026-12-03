@@ -1,0 +1,9 @@
+build/
+node_modules/
+__pycache__/
+*.egg-info/
+dist/*.whl
+.DS_Store
+~$*
+examples/out/
+julia/OCDStyle/Manifest.toml
