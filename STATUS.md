@@ -10,7 +10,8 @@
 - 2026-12-03: figure gallery in `examples/gallery/` (Python + Julia, 5 figure types; PyVista and
   GLMakie for 3D). CI renders it in software; the committed PNGs come from Henri's Mac.
 - 2026-12-03: OCDStyle 0.3.0 matches the matplotlib styles more closely (padding 0.1 in, spine and
-  tick sizes, colorbar outline, legend spacing, GeoAxis title) and uses VTK-like 3D lighting.
+  tick sizes, colorbar outline, legend spacing, GeoAxis title) and uses 3D lighting fitted to
+  PyVista renders (key light 40° up, 10° right; two-sided, like VTK).
   mplstyles: tick width = spine width.
 
 ## Not yet tested

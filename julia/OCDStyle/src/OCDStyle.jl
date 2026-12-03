@@ -120,10 +120,13 @@ function ocd_theme(kind::Symbol = :slides; jpo_math::Bool = true)
         # Like savefig.pad_inches (0.1 in). Makie keeps the figure size rather than cropping to
         # the content, so a little padding stands in for bbox_inches = "tight".
         figure_padding = 7,
-        # 3D lighting: a strong key light from above and to the left of the camera, plus a dim
-        # ambient fill, close to VTK/ParaView's default light kit, so relief reads clearly.
-        ambient = RGBf(0.3, 0.3, 0.3), light_color = RGBf(0.8, 0.8, 0.8),
-        light_direction = Vec3f(0.3, -0.75, -0.6), camera_relative_light = true,
+        # 3D lighting like VTK/ParaView's default light kit: a key light 40° above the camera and
+        # 10° to its right, with ambient light standing in for the kit's fill and head lights.
+        # Fitted to PyVista renders of the gallery's 3D figures. Back faces are lit too (VTK's
+        # two-sided lighting), so the insides of translucent isosurfaces don't render dark.
+        ambient = RGBf(0.3, 0.3, 0.3), light_color = RGBf(0.58, 0.58, 0.58),
+        light_direction = Vec3f(-0.13, -0.64, -0.75), camera_relative_light = true,
+        Mesh = (; backlight = 1.0f0), Surface = (; backlight = 1.0f0),
         CairoMakie = (; px_per_unit = (kind === :paper ? 300 : 200) / 72, pt_per_unit = 1),
         GLMakie = (; px_per_unit = (kind === :paper ? 300 : 200) / 72),
         Colorbar = (; labelsize = sz.label, ticklabelsize = sz.tick, labelcolor = fg,

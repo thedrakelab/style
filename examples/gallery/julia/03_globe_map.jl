@@ -25,13 +25,15 @@ near_side = GI.Polygon([GI.LinearRing([horizon; [(180.0, 90.0), (-180.0, 90.0), 
 clip(p) = GO.within(p, near_side) ? [GO.tuples(p)] : GO.intersection(near_side, p; target = GI.PolygonTrait())
 land = reduce(vcat, clip.(GeoMakie.land()))
 
-fig = Figure(size = (269, 245))
-ga = GeoAxis(fig[1, 1]; dest = "+proj=ortho +lon_0=$(CAMERA_LON) +lat_0=$(CAMERA_LAT)",
+fig = Figure()
+ga = GeoAxis(fig[1, 1]; width = 185, height = 185, dest = "+proj=ortho +lon_0=$(CAMERA_LON) +lat_0=$(CAMERA_LAT)",
     title = "Camera over $(Int(abs(CAMERA_LON)))°W, $(Int(CAMERA_LAT))°N", titlefont = :regular,
     xticks = -180:30:180, yticks = -60:30:60, xticklabelsvisible = false, yticklabelsvisible = false,
     xgridcolor = (COLORS.muted, 0.6), ygridcolor = (COLORS.muted, 0.6), xgridwidth = 0.3, ygridwidth = 0.3)
 sf = surface!(ga, lon, lat, sst; shading = NoShading, colormap = Reverse(:RdYlBu), colorrange = (-2, 30))
 poly!(ga, land; color = COLORS.bg_soft, strokecolor = COLORS.ink, strokewidth = 0.4)
 lines!(ga, horizon; color = COLORS.muted, linewidth = 0.8)
-Colorbar(fig[1, 2], sf; label = "SST [°C]", height = Relative(0.8), ticks = 0:5:30)
+Colorbar(fig[1, 2], sf; label = "SST [°C]", height = Relative(0.8), width = 8, ticks = 0:5:30)
+colgap!(fig.layout, 0)
+resize_to_layout!(fig)  # crop the figure to its contents, like bbox_inches = "tight"
 save(joinpath(OUT, "julia_03_globe_map.png"), fig)
