@@ -84,13 +84,8 @@ def mplstyle(pal, kind):
 
 font.family: sans-serif
 font.sans-serif: {sans}, DejaVu Sans, Arial
-mathtext.fontset: custom
-mathtext.rm: {sans}
-mathtext.it: {sans}:italic
-mathtext.bf: {sans}:bold
-mathtext.cal: {sans}
-mathtext.sf: {sans}
-mathtext.fallback: stixsans
+# Math in Times-style STIX (italic variables, upright bold vectors), as typeset in AMS journals.
+mathtext.fontset: stix
 font.size: {tick}
 axes.titlesize: {title}
 axes.labelsize: {label}
@@ -158,6 +153,7 @@ def build_julia(pal):
     text = f"""# {HEADER}
 const NAME = {json.dumps(pal['name'])}
 const SANS = {json.dumps(pal['fonts']['sans'])}
+const MATH = {json.dumps(pal['fonts']['math'])}
 const COLORS = {nt(f)}
 const COLORS_DARK = {nt(pal["colors"]["science_on_dark"])}  # for black/dark backgrounds
 const CYCLE = [{", ".join(f'colorant"#{h}"' for h in pal['cycle_hex'])}]
@@ -170,6 +166,10 @@ const FIGSIZES = (; {figs})  # inches
     for w in ("Regular", "It", "Semibold", "Bold", "BoldIt"):
         shutil.copy(ROOT / "fonts" / f"SourceSans3-{w}.ttf", fdir)
     shutil.copy(ROOT / "fonts" / "OFL-SourceSans3.md", fdir)
+    # Times-style math (TeX Gyre Termes), as typeset in AMS journals
+    for w in ("regular", "italic", "bold", "bolditalic", "math"):
+        shutil.copy(ROOT / "fonts" / f"texgyretermes-{w}.otf", fdir)
+    shutil.copy(ROOT / "fonts" / "GUST-FONT-LICENSE.txt", fdir)
 
 
 # ---------------------------------------------------------------- LaTeX

@@ -21,6 +21,9 @@ generated from [`palette.yml`](palette.yml), so changing a color or font there c
 ### Install the fonts first
 
 Slides, posters and figures use **Source Sans 3**; the website and letterhead use **Source Serif 4**.
+Equations in figures are Times-style, like typeset equations in AMS journals such as JPO: italic
+variables, upright bold vectors (`\mathbf{u}`), roman multi-letter subscripts (`\mathrm{sfc}`).
+matplotlib uses its built-in STIX math fonts; the Makie package bundles TeX Gyre Termes.
 Both are free (SIL Open Font License) and included in [`fonts/`](fonts/).
 
 ```bash

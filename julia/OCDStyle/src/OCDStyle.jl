@@ -7,9 +7,12 @@ Ocean and Climate Dynamics lab style for Makie (CairoMakie, GLMakie, WGLMakie).
 using CairoMakie, OCDStyle
 set_theme!(ocd_theme(:slides))           # or :paper, :poster, :slides_dark
 fig = Figure(size = figsize(:slide_full))
-lines!(Axis(fig[1, 1]), x, y; color = COLORS.warm)
-save("fig.pdf", fig; pt_per_unit = 1)    # 1 Makie unit = 1 pt, so sizes match the slide template
+lines!(Axis(fig[1, 1]), x, y; color = COLORS.warm, label = L"-\\mathbf{u}\\cdot\\nabla T")
+save("fig.pdf", fig)    # 1 Makie unit = 1 pt, so sizes match the slide template
 ```
+
+The theme also sets Times-style math for `L"..."` strings (see [`jpo_math_fonts`](@ref)) and
+saves PNGs at 300 dpi (`:paper`) or 200 dpi (the rest), like the matplotlib styles.
 
 Colors, cycle and sizes are generated from the style repo's `palette.yml` (see `palette.jl`).
 """
@@ -17,8 +20,10 @@ module OCDStyle
 
 using Colors: @colorant_str
 using Makie: Theme
+using MathTeXEngine: MathTeXEngine, FontFamily, set_texfont_family!
+using MathTeXEngine.FreeTypeAbstraction: FTFont, glyph_index
 
-export ocd_theme, figsize, COLORS, COLORS_DARK, CYCLE
+export ocd_theme, figsize, jpo_math_fonts, COLORS, COLORS_DARK, CYCLE
 
 include("palette.jl")
 
@@ -27,6 +32,36 @@ const DARK_CYCLE = [COLORS_DARK.cold, COLORS_DARK.warm, COLORS_DARK.teal, COLORS
 
 const FONTDIR = joinpath(@__DIR__, "..", "fonts")
 fontfile(w) = joinpath(FONTDIR, "SourceSans3-$(w).ttf")
+mathfile(w) = joinpath(FONTDIR, "texgyretermes-$(w).otf")
+
+"""
+    jpo_math_fonts() -> MathTeXEngine.FontFamily
+
+Times-style math (TeX Gyre Termes) for `L"..."` strings, typeset the way AMS journals such as
+JPO do it: italic variables, lowercase Greek and ∂; upright bold vectors (`\\mathbf{u}`); roman
+`\\mathrm{...}`; large ∑ and ∫. Plain words outside `\$...\$` in an L-string stay in Source Sans 3,
+so they match the rest of the figure. `ocd_theme` applies this; to go back to Makie's default,
+call `MathTeXEngine.set_texfont_family!(MathTeXEngine.FontFamily())`.
+"""
+function jpo_math_fonts()
+    m = mathfile("math")
+    mf = FTFont(m)
+    special = Dict{Char, Tuple{String, Int}}()
+    add(c, g) = (i = glyph_index(mf, g); i > 0 && (special[c] = (m, i)))
+    for (k, c) in enumerate("αβγδεζηθικλμνξοπρςστυφχψω")
+        add(c, Char(0x1D6FC + k - 1))         # math italic Greek
+    end
+    add('∂', Char(0x1D715)); add('ϕ', Char(0x1D719)); add('ϵ', Char(0x1D716))
+    add('∫', "integral.v1"); add('∑', "summation.v1")   # display-size operators
+    fonts = Dict(:regular => mathfile("regular"), :italic => mathfile("italic"),
+        :bold => mathfile("bold"), :bolditalic => mathfile("bolditalic"),
+        :math => m, :sans => fontfile("Regular"))
+    return FontFamily(fonts;
+        font_mapping = merge(MathTeXEngine._default_font_mapping, Dict(:text => :sans)),
+        font_modifiers = merge(MathTeXEngine._default_font_modifiers,
+            Dict(:bf => Dict(:italic => :bold, :regular => :bold, :bolditalic => :bold))),
+        special_chars = special)
+end
 
 """
     figsize(name) -> (width, height) in Makie units (points)
@@ -36,12 +71,17 @@ fontfile(w) = joinpath(FONTDIR, "SourceSans3-$(w).ttf")
 figsize(name::Symbol) = round.(Int, 72 .* getfield(FIGSIZES, name))
 
 """
-    ocd_theme(kind = :slides)
+    ocd_theme(kind = :slides; jpo_math = true)
 
-Makie `Theme` for `kind` ∈ (:paper, :slides, :slides_dark, :poster). Font sizes are in points
-when the figure is saved with `pt_per_unit = 1`.
+Makie `Theme` for `kind` ∈ (:paper, :slides, :slides_dark, :poster). Font sizes are in points:
+CairoMakie saves PDF/SVG with `pt_per_unit = 1`, and PNGs at 300 dpi for `:paper` and 200 dpi
+otherwise, the same as the matplotlib styles.
+
+With `jpo_math = true` it also switches `L"..."` math to Times-style (see [`jpo_math_fonts`](@ref)).
+That setting is global in MathTeXEngine, so `set_theme!()` alone doesn't undo it.
 """
-function ocd_theme(kind::Symbol = :slides)
+function ocd_theme(kind::Symbol = :slides; jpo_math::Bool = true)
+    jpo_math && set_texfont_family!(jpo_math_fonts())
     dark = kind === :slides_dark
     sz = getfield(TYPE, dark ? :slides : kind)
     fg = dark ? colorant"#FFFFFF" : COLORS.ink
@@ -67,6 +107,7 @@ function ocd_theme(kind::Symbol = :slides)
         Axis = axis,
         Lines = (; linewidth = lw),
         Legend = (; framevisible = false, labelsize = sz.tick, labelcolor = fg),
+        CairoMakie = (; px_per_unit = (kind === :paper ? 300 : 200) / 72, pt_per_unit = 1),
         Colorbar = (; labelsize = sz.label, ticklabelsize = sz.tick, labelcolor = fg,
             ticklabelcolor = fg, tickcolor = sub, spinewidth = 0),
     )
