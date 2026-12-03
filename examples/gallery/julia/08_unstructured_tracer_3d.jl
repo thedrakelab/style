@@ -72,12 +72,19 @@ function wedge_isosurface(values, x, y, zs, tris, level)
             n = count(inside)
             (n == 0 || n == 4) && continue
             ins, outs = [tet[i] for i in 1:4 if inside[i]], [tet[i] for i in 1:4 if !inside[i]]
+            # Wind every triangle the same way (normal from the high side to the low side), so the
+            # normals Makie averages at shared points don't cancel and the shading stays smooth
+            outward = sum(pos(n...) for n in outs) / length(outs) - sum(pos(n...) for n in ins) / length(ins)
+            function face(i, j, k)
+                normal = cross(vertices[j] - vertices[i], vertices[k] - vertices[i])
+                push!(faces, dot(normal, outward) > 0 ? TriangleFace(i, j, k) : TriangleFace(i, k, j))
+            end
             if n == 1 || n == 3
                 p, q = n == 1 ? (ins[1], outs) : (outs[1], ins)
-                push!(faces, TriangleFace(cut(p, q[1]), cut(p, q[2]), cut(p, q[3])))
+                face(cut(p, q[1]), cut(p, q[2]), cut(p, q[3]))
             else
                 v = (cut(ins[1], outs[1]), cut(ins[1], outs[2]), cut(ins[2], outs[2]), cut(ins[2], outs[1]))
-                push!(faces, TriangleFace(v[1], v[2], v[3]), TriangleFace(v[1], v[3], v[4]))
+                face(v[1], v[2], v[3]); face(v[1], v[3], v[4])
             end
         end
     end
@@ -98,7 +105,7 @@ mesh!(ls, floor_points, [TriangleFace(t...) for t in eachrow(cellsOnVertex)]; co
 # The mesh: each triangle side once, lifted a hair so it isn't hidden in the seafloor
 sides = unique(minmax(t[i], t[mod1(i + 1, 3)]) for t in eachrow(cellsOnVertex) for i in 1:3)
 linesegments!(ls, [floor_points[i] + Point3f(0, 0, 0.02) for s in sides for i in s];
-    color = (colorant"#8C7535", 0.5), linewidth = 0.5)
+    color = (colorant"#8C7535", 0.5), linewidth = 1)  # ~2 px, like VTK's line_width = 0.5
 for (level, (vertices, faces)) in zip(levels, isosurfaces)
     mesh!(ls, vertices, faces; color = get(tracer_cmap, (level + 3) / 2), alpha = 0.45, transparency = true)
 end

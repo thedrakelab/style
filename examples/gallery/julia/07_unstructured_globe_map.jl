@@ -52,9 +52,9 @@ ga = GeoAxis(fig[1, 1]; width = 185, height = 185, dest = "+proj=ortho +lon_0=$(
     title = "Camera over $(Int(abs(CAMERA_LON)))°W, $(Int(CAMERA_LAT))°N · $(length(λ)) cells", titlefont = :regular,
     xticks = -180:30:180, yticks = -60:30:60, xticklabelsvisible = false, yticklabelsvisible = false,
     xgridcolor = (COLORS.muted, 0.6), ygridcolor = (COLORS.muted, 0.6), xgridwidth = 0.3, ygridwidth = 0.3)
-cmap, crange = Reverse(:RdYlBu), (-2, 30)
+cmap, crange = cgrad(:RdYlBu; rev = true), (-2, 30)
 cells = poly!(ga, polygons; color = sst[near], colormap = cmap, colorrange = crange,
-    strokecolor = get(cgrad(cmap), sst[near], crange), strokewidth = 0.1)  # edges in the fill color hide seams
+    strokecolor = get(cmap, sst[near], crange), strokewidth = 0.3)  # edges in the fill color hide seams
 poly!(ga, land; color = COLORS.bg_soft, strokecolor = COLORS.ink, strokewidth = 0.4)
 lines!(ga, horizon; color = COLORS.muted, linewidth = 0.8)
 Colorbar(fig[1, 2], cells; label = "SST [°C]", height = Relative(0.8), width = 8, ticks = 0:5:30)
