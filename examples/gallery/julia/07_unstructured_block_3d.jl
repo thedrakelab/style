@@ -10,6 +10,7 @@
 #   julia --project=. 07_unstructured_block_3d.jl    # from examples/gallery/julia
 using GLMakie, OCDStyle
 using LinearAlgebra
+using GeometryBasics: GLTriangleFace
 include("mpas_like_mesh.jl")
 
 set_theme!(ocd_theme(:slides))
