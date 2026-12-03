@@ -71,8 +71,10 @@ pl.set_background("white")
 pl.add_mesh(seafloor, color="#D2B262", smooth_shading=True, specular=0.25, specular_power=20)
 pl.add_mesh(iso, scalars="log10 tracer", cmap=tracer_cmap, clim=(-3, -1), opacity=0.45,
             smooth_shading=True, show_scalar_bar=False)
-bar = pl.add_scalar_bar(title="log₁₀ tracer", n_labels=3, fmt="%.0f", vertical=True,
+bar = pl.add_scalar_bar(title="log₁₀ tracer", fmt="%.0f", vertical=True, title_font_size=24, label_font_size=24,
                         position_x=0.88, position_y=0.25, height=0.5, width=0.04, color=C["ink"])
+bar.SetUseCustomLabels(True)  # exact tick values (no "-0")
+bar.SetCustomLabels(pv.convert_array(np.array([-3, -2, -1], dtype=float)))
 for prop in (bar.GetTitleTextProperty(), bar.GetLabelTextProperty()):
     prop.SetFontFamily(pv._vtk.VTK_FONT_FILE)
     prop.SetFontFile(FONT)

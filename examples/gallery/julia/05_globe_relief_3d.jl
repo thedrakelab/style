@@ -51,8 +51,8 @@ fig = Figure(size = (700, 600), backgroundcolor = :white, figure_padding = 0)
 ls = LScene(fig[1, 1]; show_axis = false)
 sf = surface!(ls, X, Y, Z; color = h, colormap = relief, colorrange = (VMIN, VMAX), specular = 0.15)
 # The colorbar sits where the Python version's scalar bar is: at 88% of the width, middle half of the height
-Colorbar(fig, sf; bbox = BBox(616, 630, 150, 450), ticks = -8:4:4, label = "Elevation [km]",
-    labelsize = 12, ticklabelsize = 12)
+Colorbar(fig, sf; bbox = BBox(616, 630, 150, 450), ticks = -8:4:4, ticklabelsize = 12)
+Label(fig, "Elevation [km]"; bbox = BBox(573, 673, 454, 470), fontsize = 12)  # title on top, as in VTK
 Label(fig[1, 1], "Relief exaggerated $(VERTICAL_EXAGGERATION)× · camera over $(Int(abs(CAMERA_LON)))°W, " *
                  "$(Int(abs(CAMERA_LAT)))°S";
     halign = :left, valign = :top, padding = (4, 0, 0, 4), fontsize = 12, tellwidth = false, tellheight = false)

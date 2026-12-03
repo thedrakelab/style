@@ -9,6 +9,9 @@
   paper, 200 dpi otherwise) and `pt_per_unit = 1`. Version 0.2.0.
 - 2026-12-03: figure gallery in `examples/gallery/` (Python + Julia, 5 figure types; PyVista and
   GLMakie for 3D). CI renders it in software; the committed PNGs come from Henri's Mac.
+- 2026-12-03: OCDStyle 0.3.0 matches the matplotlib styles more closely (padding 0.1 in, spine and
+  tick sizes, colorbar outline, legend spacing, GeoAxis title) and uses VTK-like 3D lighting.
+  mplstyles: tick width = spine width.
 
 ## Not yet tested
 - The Julia/Makie package passes CI but hasn't been used for real figures yet.

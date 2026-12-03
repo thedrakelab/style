@@ -61,8 +61,11 @@ pl = pv.Plotter(off_screen=True, window_size=(1400, 1200))
 pl.set_background("white")
 pl.add_mesh(globe, scalars="elevation", cmap=relief, clim=(VMIN, VMAX), smooth_shading=True,
             specular=0.15, show_scalar_bar=False)
-bar = pl.add_scalar_bar(title="Elevation [km]", n_labels=4, fmt="%.0f", vertical=True, color=C["ink"],
+bar = pl.add_scalar_bar(title="Elevation [km]", fmt="%.0f", vertical=True, color=C["ink"],
+                        title_font_size=24, label_font_size=24,
                         position_x=0.88, position_y=0.25, height=0.5, width=0.035)
+bar.SetUseCustomLabels(True)  # exact tick values (no "-0")
+bar.SetCustomLabels(pv.convert_array(np.array([-8, -4, 0, 4], dtype=float)))
 for prop in (bar.GetTitleTextProperty(), bar.GetLabelTextProperty()):
     prop.SetFontFamily(pv._vtk.VTK_FONT_FILE)
     prop.SetFontFile(FONT)

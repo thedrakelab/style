@@ -62,7 +62,8 @@ for (level, (vertices, faces)) in zip(levels, isosurfaces)
 end
 # The colorbar sits where the Python version's scalar bar is: at 88% of the width, middle half of the height
 Colorbar(fig; bbox = BBox(704, 718, 112, 338), colormap = tracer_cmap, limits = (-3, -1), ticks = -3:-1,
-    label = "log₁₀ tracer", labelsize = 12, ticklabelsize = 12)
+    ticklabelsize = 12)
+Label(fig, "log₁₀ tracer"; bbox = BBox(661, 761, 342, 358), fontsize = 12)  # title on top, as in VTK
 Label(fig[1, 1], "Seafloor and tracer isosurfaces (vertical exaggeration $(VERTICAL_EXAGGERATION)×)";
     halign = :left, valign = :top, padding = (4, 0, 0, 4), fontsize = 12, tellwidth = false, tellheight = false)
 cam = cam3d!(ls.scene; fov = 30, center = false)

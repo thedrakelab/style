@@ -115,6 +115,8 @@ ytick.labelcolor: {fg}
 axes.spines.top: False
 axes.spines.right: False
 axes.linewidth: {0.8 if kind == 'paper' else 1.2}
+xtick.major.width: {0.8 if kind == 'paper' else 1.2}
+ytick.major.width: {0.8 if kind == 'paper' else 1.2}
 axes.grid: False
 grid.color: {'333333' if dark else ne['line']}
 axes.prop_cycle: cycler('color', [{cyc}])
