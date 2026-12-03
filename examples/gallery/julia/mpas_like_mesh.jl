@@ -1,4 +1,4 @@
-# A synthetic MPAS-like mesh: hexagonal (and 12 pentagonal) Voronoi cells on the sphere.
+# Synthetic MPAS-like meshes: hexagonal Voronoi cells on the sphere, or cell centers in a plane.
 #
 # MPAS-Ocean's horizontal mesh is a spherical Voronoi tessellation: mostly hexagons, centered on the
 # points of a Delaunay triangulation. This builds the quasi-uniform version from a subdivided
@@ -15,6 +15,7 @@
 #       5     10242    ~240 km
 #       6     40962    ~120 km
 using LinearAlgebra
+using DelaunayTriangulation: triangulate, each_solid_triangle
 
 function _icosahedron()
     t = (1 + sqrt(5)) / 2
@@ -98,4 +99,32 @@ function mpas_like_mesh(level = 5)
 
     return (; lonCell = _lon.(xyz), latCell = _lat.(xyz), lonVertex = _lon.(corner), latVertex = _lat.(corner),
         nEdgesOnCell, verticesOnCell, cellsOnVertex, cellsOnEdge, verticesOnEdge)
+end
+
+"""
+    planar_mesh(width, height, spacing)
+
+Cell centers of an MPAS-like planar mesh on [0, width] × [0, height], and its triangles.
+
+The centers are a hexagonal lattice, nudged by a fixed pseudo-random amount so the mesh is
+irregular (the same in the Python and Julia versions), plus points along the boundary. Returns
+`xCell`, `yCell` and `cellsOnVertex`: the Delaunay triangles joining neighboring centers.
+"""
+function planar_mesh(width, height, spacing)
+    dy = spacing * sqrt(3) / 2
+    xCell, yCell = Float64[], Float64[]
+    for j in 1:floor(Int, height / dy)-1, i in 1:floor(Int, width / spacing)-1
+        x = (i + 0.5 * (j % 2)) * spacing + 0.25spacing * sin(12.9898i + 78.233j)
+        y = j * dy + 0.25spacing * sin(39.346i + 11.135j)
+        if 0.5spacing < x < width - 0.5spacing && 0.5spacing < y < height - 0.5spacing
+            push!(xCell, x); push!(yCell, y)
+        end
+    end
+    nx, ny = round(Int, width / spacing), round(Int, height / spacing)
+    xs, ys = range(0, width; length = nx + 1), range(0, height; length = ny + 1)[2:end-1]
+    append!(xCell, xs, xs, zeros(ny - 1), fill(width, ny - 1))
+    append!(yCell, zeros(nx + 1), fill(height, nx + 1), ys, ys)
+    tri = triangulate(collect(zip(xCell, yCell)))
+    cellsOnVertex = [t[k] for t in collect(each_solid_triangle(tri)), k in 1:3]
+    return xCell, yCell, cellsOnVertex
 end

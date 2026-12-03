@@ -1,4 +1,4 @@
-"""A synthetic MPAS-like mesh: hexagonal (and 12 pentagonal) Voronoi cells on the sphere.
+"""Synthetic MPAS-like meshes: hexagonal Voronoi cells on the sphere, or cell centers in a plane.
 
 MPAS-Ocean's horizontal mesh is a spherical Voronoi tessellation: mostly hexagons, centered on the
 points of a Delaunay triangulation. This builds the quasi-uniform version from a subdivided
@@ -15,6 +15,7 @@ and subtract 1 from the connectivity arrays (MPAS files count from 1, numpy from
       6     40962    ~120 km
 """
 import numpy as np
+from matplotlib.tri import Triangulation
 
 
 def _icosahedron():
@@ -104,3 +105,25 @@ def mpas_like_mesh(level=5):
     return dict(lonCell=lonCell, latCell=latCell, lonVertex=lonVertex, latVertex=latVertex,
                 nEdgesOnCell=nEdgesOnCell, verticesOnCell=verticesOnCell, cellsOnVertex=cellsOnVertex,
                 cellsOnEdge=cellsOnEdge, verticesOnEdge=verticesOnEdge)
+
+
+def planar_mesh(width, height, spacing):
+    """Cell centers of an MPAS-like planar mesh on [0, width] x [0, height], and its triangles.
+
+    The centers are a hexagonal lattice, nudged by a fixed pseudo-random amount so the mesh is
+    irregular (the same in the Python and Julia versions), plus points along the boundary. Returns
+    xCell, yCell and cellsOnVertex: the Delaunay triangles joining neighboring centers (0-based).
+    """
+    dy = spacing * np.sqrt(3) / 2
+    j, i = np.mgrid[1:int(height / dy), 1:int(width / spacing)]
+    x = (i + 0.5 * (j % 2)) * spacing + 0.25 * spacing * np.sin(12.9898 * i + 78.233 * j)
+    y = j * dy + 0.25 * spacing * np.sin(39.346 * i + 11.135 * j)
+    keep = (x > 0.5 * spacing) & (x < width - 0.5 * spacing) & (y > 0.5 * spacing) & (y < height - 0.5 * spacing)
+    nx, ny = round(width / spacing), round(height / spacing)
+    bx = np.concatenate([np.linspace(0, width, nx + 1), np.linspace(0, width, nx + 1),
+                         np.zeros(ny - 1), np.full(ny - 1, width)])
+    by = np.concatenate([np.zeros(nx + 1), np.full(nx + 1, height),
+                         np.linspace(0, height, ny + 1)[1:-1], np.linspace(0, height, ny + 1)[1:-1]])
+    xCell = np.concatenate([x[keep], bx])
+    yCell = np.concatenate([y[keep], by])
+    return xCell, yCell, Triangulation(xCell, yCell).triangles
