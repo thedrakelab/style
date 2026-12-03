@@ -4,13 +4,8 @@
 
 font.family: sans-serif
 font.sans-serif: Source Sans 3, DejaVu Sans, Arial
-mathtext.fontset: custom
-mathtext.rm: Source Sans 3
-mathtext.it: Source Sans 3:italic
-mathtext.bf: Source Sans 3:bold
-mathtext.cal: Source Sans 3
-mathtext.sf: Source Sans 3
-mathtext.fallback: stixsans
+# Math in Times-style STIX (italic variables, upright bold vectors), as typeset in AMS journals.
+mathtext.fontset: stix
 font.size: 28
 axes.titlesize: 32
 axes.labelsize: 32

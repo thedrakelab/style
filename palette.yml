@@ -10,6 +10,8 @@ website: https://thedrakelab.github.io/
 fonts:
   sans: Source Sans 3        # slides, posters, figures
   serif: Source Serif 4      # website headings, letterhead
+  math: TeX Gyre Termes      # figure math: Times-style, as typeset in AMS journals (JPO).
+                             # Makie bundles it; matplotlib uses its built-in STIX (also Times-style).
   # TTFs live in fonts/ (SIL Open Font License); install with fonts/install.sh
 
 colors:
