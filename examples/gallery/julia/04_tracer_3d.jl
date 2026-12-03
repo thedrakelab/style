@@ -5,7 +5,8 @@
 # with CAMERA below.
 #
 #   julia --project=. 04_tracer_3d.jl    # from examples/gallery/julia
-using GLMakie, OCDStyle
+using GLMakie, Meshing, OCDStyle
+using GeometryBasics: TriangleFace
 
 set_theme!(ocd_theme(:slides))
 OUT = joinpath(@__DIR__, "..", "images")
@@ -41,18 +42,29 @@ function tracer(x, y, z)
 end
 logc = [log10(max(tracer(xi, yi, zi), 1e-12)) for xi in xg, yi in yg, zi in z]
 
+# --- Isosurfaces: crisp triangle meshes from marching cubes, like VTK's contour filter ------
+levels = [-3, -2, -1]  # log-spaced, as in the BBTRE animation
+isosurfaces = map(levels) do level
+    vertices, faces = isosurface(logc, MarchingCubes(iso = level, reduceverts = true), xg, yg,
+        VERTICAL_EXAGGERATION .* z)
+    (Point3f.(vertices), TriangleFace.(faces))
+end
+
 # --- Render -------------------------------------------------------------------------------
+# The 3D scene fills the figure, as in VTK; the colorbar and title sit on top of it.
 tracer_cmap = cgrad([colorant"#DCD3EA", COLORS.mix])
-fig = Figure(size = (800, 450), backgroundcolor = :white)
+fig = Figure(size = (800, 450), backgroundcolor = :white, figure_padding = 0)
 ls = LScene(fig[1, 1]; show_axis = false)
 surface!(ls, x, y, VERTICAL_EXAGGERATION .* zb; color = fill(colorant"#D2B262", size(zb)),
     specular = 0.25, shininess = 20f0)
-contour!(ls, xg, yg, VERTICAL_EXAGGERATION .* z, logc; levels = [-3, -2, -1], colormap = tracer_cmap,
-    colorrange = (-3, -1), alpha = 0.45, transparency = true)
-Colorbar(fig[1, 2]; colormap = tracer_cmap, limits = (-3, -1), ticks = -3:-1, label = L"\log_{10}" * " tracer",
-    height = Relative(0.5))
-Label(fig[0, :], "Seafloor and tracer isosurfaces (vertical exaggeration $(VERTICAL_EXAGGERATION)×)";
-    halign = :left, fontsize = 12)
+for (level, (vertices, faces)) in zip(levels, isosurfaces)
+    mesh!(ls, vertices, faces; color = get(tracer_cmap, (level + 3) / 2), alpha = 0.45, transparency = true)
+end
+# The colorbar sits where the Python version's scalar bar is: at 88% of the width, middle half of the height
+Colorbar(fig; bbox = BBox(704, 718, 112, 338), colormap = tracer_cmap, limits = (-3, -1), ticks = -3:-1,
+    label = "log₁₀ tracer", labelsize = 12, ticklabelsize = 12)
+Label(fig[1, 1], "Seafloor and tracer isosurfaces (vertical exaggeration $(VERTICAL_EXAGGERATION)×)";
+    halign = :left, valign = :top, padding = (4, 0, 0, 4), fontsize = 12, tellwidth = false, tellheight = false)
 cam = cam3d!(ls.scene; fov = 30, center = false)
 update_cam!(ls.scene, cam, CAMERA.eye, CAMERA.lookat, CAMERA.up)
 save(joinpath(OUT, "julia_04_tracer_3d.png"), fig; px_per_unit = 2)

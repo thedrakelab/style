@@ -7,3 +7,4 @@ dist/*.whl
 ~$*
 examples/out/
 julia/OCDStyle/Manifest.toml
+examples/gallery/julia/Manifest.toml

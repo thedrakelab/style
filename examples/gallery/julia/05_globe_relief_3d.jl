@@ -46,12 +46,16 @@ relief = cgrad([COLORS.id_navy, COLORS.id_teal_deep, COLORS.cold, COLORS.id_teal
     [0.0, 0.35, 0.55, f0 - 0.002, f0, f0 + 0.12, f0 + 0.22, 1.0])
 
 # --- Render ---------------------------------------------------------------------------------
-fig = Figure(size = (700, 600), backgroundcolor = :white)
+# The 3D scene fills the figure, as in VTK; the colorbar and title sit on top of it.
+fig = Figure(size = (700, 600), backgroundcolor = :white, figure_padding = 0)
 ls = LScene(fig[1, 1]; show_axis = false)
 sf = surface!(ls, X, Y, Z; color = h, colormap = relief, colorrange = (VMIN, VMAX), specular = 0.15)
-Colorbar(fig[1, 2], sf; label = "Elevation [km]", height = Relative(0.5))
-Label(fig[0, :], "Relief exaggerated $(VERTICAL_EXAGGERATION)× · camera over $(Int(abs(CAMERA_LON)))°W, " *
-                 "$(Int(abs(CAMERA_LAT)))°S"; halign = :left, fontsize = 12)
+# The colorbar sits where the Python version's scalar bar is: at 88% of the width, middle half of the height
+Colorbar(fig, sf; bbox = BBox(616, 630, 150, 450), ticks = -8:4:4, label = "Elevation [km]",
+    labelsize = 12, ticklabelsize = 12)
+Label(fig[1, 1], "Relief exaggerated $(VERTICAL_EXAGGERATION)× · camera over $(Int(abs(CAMERA_LON)))°W, " *
+                 "$(Int(abs(CAMERA_LAT)))°S";
+    halign = :left, valign = :top, padding = (4, 0, 0, 4), fontsize = 12, tellwidth = false, tellheight = false)
 eye = CAMERA_DISTANCE .* Vec3f(cosd(CAMERA_LAT) * cosd(CAMERA_LON), cosd(CAMERA_LAT) * sind(CAMERA_LON), sind(CAMERA_LAT))
 cam = cam3d!(ls.scene; fov = 30, center = false)
 update_cam!(ls.scene, cam, eye, Vec3f(0, 0, 0), Vec3f(0, 0, 1))
