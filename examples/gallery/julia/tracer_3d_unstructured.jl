@@ -1,51 +1,37 @@
-# Gallery 8: the 3D tracer isosurfaces of example 4, from data on an unstructured mesh.
+# 3D bathymetry and tracer isosurfaces from data on an unstructured mesh.
 #
-# The same seafloor and tracer, but held at the cell centers of an irregular planar mesh
-# (unstructured in x-y) on ordinary layers (structured in z), as in a regional MPAS-Ocean run. The
+# As in tracer_3d.jl, but the data are held at the cell centers of an irregular planar mesh
+# (unstructured in x-y) on ordinary levels (structured in z), as in a regional MPAS-Ocean run. The
 # seafloor is drawn on the triangles that join neighboring cell centers (MPAS's cellsOnVertex), with
-# those triangles outlined. Stacking each triangle over two layers gives a wedge-shaped prism; each
+# those triangles outlined. Each triangle stacked over two levels is a wedge-shaped prism; each
 # wedge is split into three tetrahedra and the tracer is contoured on them ("marching
 # tetrahedra"), the unstructured counterpart of marching cubes.
 #
-#   julia --project=. 08_unstructured_tracer_3d.jl    # from examples/gallery/julia
+# Your own data: replace the Data section with the cell-center coordinates, the triangles joining
+# them (an nTriangles × 3 matrix of cell indices), the seafloor height at each cell, and the tracer
+# at each cell and level, e.g. from MPAS output
+#     ds = NCDataset("output.nc"); xCell, yCell = ds["xCell"][:] ./ 1000, ds["yCell"][:] ./ 1000
+#     cellsOnVertex = ds["cellsOnVertex"][:, :]'   # drop rows with a 0 (corners on the boundary)
+#
+#   julia --project=. tracer_3d_unstructured.jl    # from examples/gallery/julia
 using GLMakie, OCDStyle
 using GeometryBasics: TriangleFace
-include("mpas_like_mesh.jl")
+include("synthetic_data.jl")
 
 set_theme!(ocd_theme(:slides))
-OUT = joinpath(@__DIR__, "..", "images")
+OUT = joinpath(@__DIR__, "..", "images", "julia")
 
 const VERTICAL_EXAGGERATION = 10
-const CAMERA = (eye = Vec3f(-95, -150, 60), lookat = Vec3f(100, 60, -40), up = Vec3f(0, 0, 1))  # as in 04_tracer_3d.jl
+const CAMERA = (eye = Vec3f(-95, -150, 60), lookat = Vec3f(100, 60, -40), up = Vec3f(0, 0, 1))  # as in tracer_3d.jl
 
-# --- Mesh: irregular cells in x-y, layers in z ----------------------------------------------------
+# --- Data (synthetic; replace with your own) --------------------------------------------------------
 xCell, yCell, cellsOnVertex = planar_mesh(200, 120, 1.5)  # km; ~12,000 cells
-z = range(-5.4, -1.8; length = 91)  # layer interfaces [km]
+z = range(-5.4, -1.8; length = 91)                         # levels [km]
+bottom = seafloor_height.(xCell, yCell)                    # (nCells,)
+c = tracer.(xCell, yCell, z')                              # (nCells, nLevels)
+logc = log10.(max.(c, 1e-12))
 
-# --- Synthetic data (same formulas as 04_tracer_3d.jl), at the cell centers -----------------------
-"""Seafloor height [km]: a ridge flank with ridge-parallel abyssal hills and a canyon."""
-function seafloor_height(x, y)
-    flank = -5.0 + 2.6 * (x / 200)^2
-    hills = (0.08 + 0.22x / 200) * (sin(2π * x / 13 + 1.5sin(2π * y / 47)) +
-                                    0.6sin(2π * x / 7.3 + 2π * y / 29) + 0.4cos(2π * x / 31 - 2π * y / 19))
-    canyon = (0.2 + 1.0x / 200) * exp(-((y - 60 - 6sin(2π * x / 90)) / 6)^2)
-    return flank + hills - canyon
-end
-
-function tracer(x, y, z)
-    xc = 60 + 15(z + 4.0)                       # the blob's center shears eastward with height
-    yc = 62 + 8sin(2π * (x - 60) / 80)          # and meanders north-south
-    blob = exp(-((x - xc) / 16)^2 - ((y - yc) / 13)^2 - ((z + 4.0) / 0.3)^2)
-    floor = seafloor_height(x, y)
-    axis = exp(-((y - 60 - 6sin(2π * x / 90)) / 5)^2)
-    plume = 0.06axis * exp(-((z - floor - 0.3) / 0.25)^2) * exp(-((x - 110) / 45)^2)
-    return (blob + plume) * 0.5 * (1 + tanh((z - floor) / 0.04))   # none inside the seafloor
-end
-
-bottom = seafloor_height.(xCell, yCell)
-logc = [log10(max(tracer(x, y, zk), 1e-12)) for (x, y) in zip(xCell, yCell), zk in z]  # (nCells, nLevels)
-
-# --- Isosurfaces by marching tetrahedra -----------------------------------------------------------
+# --- Isosurfaces by marching tetrahedra ------------------------------------------------------------
 """
 Triangles where `values` (nCells × nLevels) crosses `level`, on the wedges formed by the triangles
 `tris` over each pair of levels. Points shared by neighboring triangles are merged, so the surface
@@ -94,7 +80,7 @@ end
 levels = [-3, -2, -1]  # log-spaced, as in the BBTRE animation
 isosurfaces = [wedge_isosurface(logc, xCell, yCell, VERTICAL_EXAGGERATION .* z, cellsOnVertex, l) for l in levels]
 
-# --- Render (as in 04_tracer_3d.jl) ---------------------------------------------------------------
+# --- Figure (as in tracer_3d.jl) -----------------------------------------------------------------------
 # The 3D scene fills the figure, as in VTK; the colorbar and title sit on top of it.
 tracer_cmap = cgrad([colorant"#DCD3EA", COLORS.mix])
 fig = Figure(size = (800, 450), backgroundcolor = :white, figure_padding = 0)
@@ -119,4 +105,4 @@ Label(fig[1, 1], "Seafloor and tracer isosurfaces on $(thousands(length(xCell)))
     halign = :left, valign = :top, padding = (4, 0, 0, 4), fontsize = 12, tellwidth = false, tellheight = false)
 cam = cam3d!(ls.scene; fov = 30, center = false)
 update_cam!(ls.scene, cam, CAMERA.eye, CAMERA.lookat, CAMERA.up)
-save(joinpath(OUT, "julia_08_unstructured_tracer_3d.png"), fig; px_per_unit = 2)
+save(joinpath(OUT, "tracer_3d_unstructured.png"), fig; px_per_unit = 2)

@@ -9,6 +9,10 @@
   paper, 200 dpi otherwise) and `pt_per_unit = 1`. Version 0.2.0.
 - 2026-12-03: figure gallery in `examples/gallery/` (Python + Julia, 5 figure types; PyVista and
   GLMakie for 3D). CI renders it in software; the committed PNGs come from Henri's Mac.
+- 2026-12-04: gallery restructured as templates: scripts named by figure (`heatmap.py`,
+  `heatmap_unstructured.py`, …), each with Data and Figure sections; all synthetic data and meshes
+  in one `synthetic_data` module per language; images in `images/python/` and `images/julia/`.
+  Every figure has a structured-grid and an MPAS-like unstructured-mesh version.
 - 2026-12-03: OCDStyle 0.3.0 matches the matplotlib styles more closely (padding 0.1 in, spine and
   tick sizes, colorbar outline, legend spacing, GeoAxis title) and uses 3D lighting fitted to
   PyVista renders (key light 40° up, 10° right; two-sided, like VTK).
