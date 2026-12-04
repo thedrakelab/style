@@ -20,6 +20,7 @@ pieces the examples need as netCDF files next to it:
     pip install xarray netCDF4 scipy
     python download_e3sm.py         # ~40 MB downloaded, ~2 MB written
 """
+import shutil
 import urllib.request
 from pathlib import Path
 
@@ -39,7 +40,10 @@ def download(url):
     if not path.exists():
         path.parent.mkdir(exist_ok=True)
         print(f"downloading {url}")
-        urllib.request.urlretrieve(url, path)
+        # The server turns away Python's default user agent (HTTP 403), so name the script instead
+        request = urllib.request.Request(url, headers={"User-Agent": "download_e3sm.py (curl-compatible)"})
+        with urllib.request.urlopen(request) as response, open(path, "wb") as f:
+            shutil.copyfileobj(response, f)
     return path
 
 
