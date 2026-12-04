@@ -31,14 +31,19 @@ matplotlib uses its built-in STIX math fonts; the Makie package bundles TeX Gyre
 Both are free (SIL Open Font License) and included in [`fonts/`](fonts/).
 
 ```bash
-./fonts/install.sh          # macOS and Linux: copies the fonts to your user font folder
+./fonts/install.sh          # macOS: ~/Library/Fonts   Linux: ~/.local/share/fonts
 ```
 
-On Windows, select the `.ttf` files, right-click, and choose **Install**. The Python and Julia
-packages load the fonts themselves, so on HPC clusters you don't need to install anything.
+**On your Mac**, run this once so PowerPoint and Keynote have the fonts (restart them afterwards).
+
+**On remote Linux machines** (clusters, lab workstations over SSH) you usually don't need to install
+anything: the Python and Julia packages load the bundled fonts themselves, and figures render without
+a display (matplotlib picks its non-interactive backend; CairoMakie needs no display). Run
+`install.sh` there only if another program, such as LibreOffice or Inkscape, needs the fonts. For the
+3D examples on a headless machine, see [`examples/gallery/`](examples/gallery/README.md#running-the-scripts).
 
 When you send a deck to another computer (conference laptop, collaborator), embed the fonts:
-PowerPoint ▸ Preferences ▸ Save ▸ **Embed fonts in the file**. Otherwise PowerPoint substitutes
+PowerPoint ▸ Settings ▸ Save ▸ **Embed fonts in the file**. Otherwise PowerPoint substitutes
 another font and line breaks can change.
 
 ## Colors
@@ -53,6 +58,17 @@ another font and line breaks can change.
 UCI gold is too light for text on white. Use it only as a fill or on dark backgrounds.
 
 ## PowerPoint templates
+
+Double-click a `.potx` in Finder and PowerPoint opens an untitled copy, so the template itself is
+never changed. To have the templates in PowerPoint's own gallery instead, open each one, choose
+**File ▸ Save as Template…**, and keep PowerPoint's suggested folder. They then appear under
+**File ▸ New from Template… ▸ Personal** (named "My Templates" in some versions). That folder is
+`~/Library/Group Containers/UBF8T346G9.Office/User Content/Templates/`, which Finder may show
+with `.localized` on the folder names.
+
+To restyle a deck you already have: **Design ▸** the arrow under the theme gallery **▸ Browse
+Themes…**, then pick `OCD_Talk.potx`. Check figure slides afterwards, since layouts are matched by
+name.
 
 `OCD_Talk.potx` is 16:9 and has these layouts (**Home ▸ New Slide**):
 

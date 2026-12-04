@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install the lab fonts (Source Sans 3, Source Serif 4) for the current user.
-# macOS: ~/Library/Fonts   Linux: ~/.local/share/fonts   (Windows: right-click the .ttf files > Install)
+# macOS: ~/Library/Fonts   Linux: ~/.local/share/fonts
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 case "$(uname -s)" in

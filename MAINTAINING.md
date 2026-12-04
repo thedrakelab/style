@@ -33,8 +33,9 @@ Build, look, commit:
 
 ```bash
 python src/build.py
-open dist/powerpoint/OCD_Talk.pptx         # check the layouts by eye (without PowerPoint:
-                                           #   soffice --headless --convert-to pdf dist/powerpoint/OCD_Talk.pptx)
+open dist/powerpoint/OCD_Talk.pptx         # macOS: check the layouts by eye in PowerPoint
+                                           # Linux/no PowerPoint: soffice --headless --convert-to pdf
+                                           #   --outdir /tmp dist/powerpoint/OCD_Talk.pptx
 python examples/demo_matplotlib.py         # check figures in examples/out/
 git add -A && git commit                   # commit sources AND regenerated files together
 ```
