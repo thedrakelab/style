@@ -1,6 +1,6 @@
 # Figure gallery
 
-Five common kinds of figures, each made two ways: with pure-Python code
+Common kinds of figures, each made two ways: with pure-Python code
 ([`python/`](python/)) and with pure-Julia code ([`julia/`](julia/)). The scripts use the
 lab style (`ocdstyle` and `OCDStyle`) and synthetic data, so each one runs on its own without
 downloading anything. The only exception is the Python globe map, which fetches Natural Earth
@@ -63,6 +63,68 @@ down on and by its distance from Earth's center.
 | Python | Julia |
 |---|---|
 | ![](images/python_05_globe_relief_3d.png) | ![](images/julia_05_globe_relief_3d.png) |
+
+## Unstructured data (MPAS-like meshes)
+
+Examples 6–9 are examples 2–5 again, with the same fields, figures and cameras, but with the data on
+an unstructured horizontal mesh like MPAS-Ocean's (structured in the vertical). The meshes are
+synthetic and come from [`python/mpas_like_mesh.py`](python/mpas_like_mesh.py) and
+[`julia/mpas_like_mesh.jl`](julia/mpas_like_mesh.jl):
+
+- `mpas_like_mesh(level)` is a quasi-uniform spherical Voronoi mesh (hexagons plus 12 pentagons). It
+  is returned under the variable names of an MPAS mesh file (`lonCell`, `latCell`, `verticesOnCell`,
+  `cellsOnVertex`, …), so to use real output, read those variables from the file instead. In Python,
+  subtract 1 from the connectivity arrays, since MPAS counts from 1.
+- `planar_mesh(width, height, spacing)` gives the cell centers of an irregular planar mesh and the
+  triangles joining neighbors, as in a regional or idealized (x-y) run.
+
+The recurring trick: values live at cell centers, and the triangles joining neighboring centers
+(`cellsOnVertex`) turn them into a surface, a contour, or, stacked over layers, a volume.
+
+### 6. Heatmap of 2D data (example 2)
+
+The section takes each column from the cell the meridian passes through, so the columns have the
+uneven widths of the cells it crosses. The vertical is structured, so the plotting is as in example 2.
+
+[`python/06_unstructured_heatmap.py`](python/06_unstructured_heatmap.py) · [`julia/06_unstructured_heatmap.jl`](julia/06_unstructured_heatmap.jl)
+
+| Python | Julia |
+|---|---|
+| ![](images/python_06_unstructured_heatmap.png) | ![](images/julia_06_unstructured_heatmap.png) |
+
+### 7. Field on the globe from a chosen camera position (example 3)
+
+Each cell is drawn as a polygon of its corners. Only cells on the near side are drawn, with
+corners past the horizon moved onto it.
+
+[`python/07_unstructured_globe_map.py`](python/07_unstructured_globe_map.py) · [`julia/07_unstructured_globe_map.jl`](julia/07_unstructured_globe_map.jl)
+
+| Python | Julia |
+|---|---|
+| ![](images/python_07_unstructured_globe_map.png) | ![](images/julia_07_unstructured_globe_map.png) |
+
+### 8. 3D bathymetry and tracer isosurfaces (example 4)
+
+The seafloor is the triangulated surface through the cell centers (triangles outlined). Each
+triangle stacked over two layers is a wedge. PyVista contours the tracer on an unstructured grid of
+wedges; the Julia version splits each wedge into three tetrahedra and contours those (marching
+tetrahedra, the unstructured counterpart of marching cubes).
+
+[`python/08_unstructured_tracer_3d.py`](python/08_unstructured_tracer_3d.py) · [`julia/08_unstructured_tracer_3d.jl`](julia/08_unstructured_tracer_3d.jl)
+
+| Python | Julia |
+|---|---|
+| ![](images/python_08_unstructured_tracer_3d.png) | ![](images/julia_08_unstructured_tracer_3d.png) |
+
+### 9. 3D relief on the sphere with vertical exaggeration (example 5)
+
+The triangulated surface through the cell centers, each raised by its exaggerated elevation.
+
+[`python/09_unstructured_globe_relief_3d.py`](python/09_unstructured_globe_relief_3d.py) · [`julia/09_unstructured_globe_relief_3d.jl`](julia/09_unstructured_globe_relief_3d.jl)
+
+| Python | Julia |
+|---|---|
+| ![](images/python_09_unstructured_globe_relief_3d.png) | ![](images/julia_09_unstructured_globe_relief_3d.png) |
 
 ## Running the scripts
 
