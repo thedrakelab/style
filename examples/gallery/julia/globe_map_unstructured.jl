@@ -1,28 +1,32 @@
-# A field on an unstructured (MPAS-like) mesh drawn on the globe, from a chosen camera position.
+# A field on an unstructured (MPAS) mesh drawn on the globe, from a chosen camera position.
 #
 # Each cell is drawn as a polygon of its corners (MPAS's verticesOnCell). Only cells on the near
-# side of the globe are drawn, with corners past the horizon moved onto it.
+# side of the globe are drawn, with corners past the horizon moved onto it. The data are sea surface
+# temperature on E3SM's low-resolution oQU240 MPAS-Ocean mesh.
 #
-# Your own data: replace the Data section with MPAS output, e.g.
-#     ds = NCDataset("output.nc")
-#     mesh = (; lonCell = ds["lonCell"][:], latCell = ds["latCell"][:], lonVertex = ds["lonVertex"][:],
-#         latVertex = ds["latVertex"][:], nEdgesOnCell = ds["nEdgesOnCell"][:],
-#         verticesOnCell = ds["verticesOnCell"][:, :]')
-#     sst = ds["temperature"][1, :, 1]
+# Your own data: point the Data section at your own MPAS-Ocean output, e.g.
+#     ds = NCDataset("output.nc"); sst = ds["temperature"][1, :, 1]
+#     (the mesh variables are in the output file, or in the mesh file named in its attributes)
 #
+#   python ../data/download_e3sm.py          # once
 #   julia --project=. globe_map_unstructured.jl    # from examples/gallery/julia
-using CairoMakie, GeoMakie, OCDStyle
+using CairoMakie, GeoMakie, NCDatasets, OCDStyle
+using LinearAlgebra: dot, normalize
 import GeoInterface as GI, GeometryOps as GO, GeometryBasics as GB
-include("synthetic_data.jl")
 
 set_theme!(ocd_theme(:paper))
+DATA = joinpath(@__DIR__, "..", "data")
 OUT = joinpath(@__DIR__, "..", "images", "julia")
 
 const CAMERA_LON, CAMERA_LAT = -30.0, 20.0  # the point on Earth directly below the camera
 
-# --- Data (synthetic; replace with your own) --------------------------------------------------------
-mesh = mpas_mesh(5)  # ~240-km cells
-sst = sea_surface_temperature.(rad2deg.(mesh.lonCell), rad2deg.(mesh.latCell))  # °C
+# --- Data: E3SM's oQU240 ocean mesh and its SST (from ../data/download_e3sm.py) ----------------------
+ds = NCDataset(joinpath(DATA, "e3sm_oQU240_ocean.nc"))
+mesh = (; lonCell = ds["lonCell"][:], latCell = ds["latCell"][:], lonVertex = ds["lonVertex"][:],
+    latVertex = ds["latVertex"][:], nEdgesOnCell = ds["nEdgesOnCell"][:],
+    verticesOnCell = permutedims(ds["verticesOnCell"][:, :]))  # one row per cell; MPAS counts from 1, like Julia
+sst = ds["sst"][:]  # °C, one value per cell
+close(ds)
 
 # --- Cells on the near side, as lon/lat polygons ----------------------------------------------------------
 "Indices of the cells facing a camera over (lon0, lat0) [°], and their corners as lon/lat polygons."
@@ -53,10 +57,12 @@ near_side = GI.Polygon([GI.LinearRing([horizon; [(180.0, 90.0), (-180.0, 90.0), 
 clip(p) = GO.within(p, near_side) ? [GO.tuples(p)] : GO.intersection(near_side, p; target = GI.PolygonTrait())
 land = reduce(vcat, clip.(GeoMakie.land()))
 
+thousands(n) = replace(string(n), r"(?<=\d)(?=(\d{3})+$)" => ",")
+
 # --- Figure (as in globe_map.jl) ------------------------------------------------------------------------
 fig = Figure()
 ga = GeoAxis(fig[1, 1]; width = 185, height = 185, dest = "+proj=ortho +lon_0=$(CAMERA_LON) +lat_0=$(CAMERA_LAT)",
-    title = "Camera over $(Int(abs(CAMERA_LON)))°W, $(Int(CAMERA_LAT))°N · $(length(sst)) cells", titlefont = :regular,
+    title = "E3SM oQU240 · camera over $(Int(abs(CAMERA_LON)))°W, $(Int(CAMERA_LAT))°N · $(thousands(length(sst))) cells", titlefont = :regular,
     xticks = -180:30:180, yticks = -60:30:60, xticklabelsvisible = false, yticklabelsvisible = false,
     xgridcolor = (COLORS.muted, 0.6), ygridcolor = (COLORS.muted, 0.6), xgridwidth = 0.3, ygridwidth = 0.3)
 cmap, crange = cgrad(:RdYlBu; rev = true), (-2, 30)

@@ -64,7 +64,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: sudo apt-get update && sudo apt-get install -y libosmesa6 libegl1
-      - run: pip install . cartopy pyvista
+      - run: pip install . cartopy pyvista xarray zarr fsspec aiohttp requests netCDF4 scipy
+      - name: Download model data
+        run: python examples/gallery/data/download_gfdl_esm4.py && python examples/gallery/data/download_e3sm.py
       - name: Render
         run: for f in examples/gallery/python/*.py; do [ "$(basename "$f")" = synthetic_data.py ] && continue; echo "== $f"; python "$f"; done
       - uses: actions/upload-artifact@v4
@@ -80,6 +82,12 @@ jobs:
         with: { version: "1" }
       - uses: julia-actions/cache@v2
       - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Download model data
+        run: |
+          pip install xarray zarr fsspec aiohttp requests netCDF4 scipy
+          python examples/gallery/data/download_gfdl_esm4.py && python examples/gallery/data/download_e3sm.py
       - name: Install
         working-directory: examples/gallery/julia
         run: julia --project=. -e 'using Pkg; Pkg.develop(path="../../../julia/OCDStyle"); Pkg.instantiate()'

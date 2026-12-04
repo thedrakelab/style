@@ -1,20 +1,22 @@
-# Earth-like relief with vertical exaggeration, from data on an unstructured (MPAS-like) mesh.
+# Earth's relief with vertical exaggeration, from data on an unstructured mesh.
 #
-# As in globe_relief_3d.jl, but the elevation is held at the cell centers of a quasi-uniform
-# hexagonal mesh (MPAS's bottomDepth is such a field). The surface is drawn on the triangles that
-# join neighboring cell centers (MPAS's cellsOnVertex), each center raised by its exaggerated
-# elevation.
+# As in globe_relief_3d.jl, but the elevation is held at the columns of E3SM's ~1° atmosphere grid
+# (ne30pg2), which is unstructured: land and ice-sheet heights from E3SM's topography file, and
+# seafloor depths from its oQU240 ocean mesh. The surface is drawn on the triangles that join
+# neighboring columns (like MPAS's cellsOnVertex), each column raised by its exaggerated elevation.
 #
-# Your own data: replace the Data section with MPAS output, e.g.
-#     ds = NCDataset("mesh.nc"); λ, φ = ds["lonCell"][:], ds["latCell"][:]
-#     h = -ds["bottomDepth"][:] ./ 1000; cellsOnVertex = ds["cellsOnVertex"][:, :]'   # km; (nVertices, 3)
+# Your own data: any cell-center field plus the triangles joining the cells works, e.g. on an MPAS mesh
+#     ds = NCDataset("mesh.nc"); h = -ds["bottomDepth"][:] ./ 1000                          # km
+#     triangles = permutedims(ds["cellsOnVertex"][:, :]); triangles = triangles[all.(>(0), eachrow(triangles)), :]
+# (see ../data/download_e3sm.py for how to triangulate cell centers that come without triangles).
 #
-#   julia --project=. globe_relief_3d_unstructured.jl    # from examples/gallery/julia
-using GLMakie, OCDStyle
+#   python ../data/download_e3sm.py                  # once
+#   julia --project=. globe_relief_3d_unstructured.jl  # from examples/gallery/julia
+using GLMakie, NCDatasets, OCDStyle
 using GeometryBasics: TriangleFace
-include("synthetic_data.jl")
 
 set_theme!(ocd_theme(:slides))
+DATA = joinpath(@__DIR__, "..", "data")
 OUT = joinpath(@__DIR__, "..", "images", "julia")
 
 const R = 6371.0                         # km
@@ -22,11 +24,12 @@ const VERTICAL_EXAGGERATION = 40
 const CAMERA_LON, CAMERA_LAT = -15.0, -35.0   # the point on Earth the camera looks down on [°]
 const CAMERA_DISTANCE = 4.6R                  # from Earth's center [km]
 
-# --- Data (synthetic; replace with your own) --------------------------------------------------------
-mesh = mpas_mesh(7)  # ~60-km cells
-λ, φ = mesh.lonCell, mesh.latCell           # radians
-h = elevation.(rad2deg.(λ), rad2deg.(φ))    # km, at each cell
-cellsOnVertex = mesh.cellsOnVertex
+# --- Data: E3SM relief on its ne30pg2 atmosphere columns (from ../data/download_e3sm.py) ---------------
+ds = NCDataset(joinpath(DATA, "e3sm_ne30pg2_relief.nc"))
+λ, φ = deg2rad.(ds["lon"][:]), deg2rad.(ds["lat"][:])  # radians
+h = ds["elevation"][:] ./ 1000                       # km, at each column
+cellsOnVertex = permutedims(ds["triangles"][:, :])   # the triangles joining neighboring columns, one per row
+close(ds)
 
 # --- Mesh: radius = R + exaggerated elevation, on the triangles joining cell centers ------------------
 r = R .+ VERTICAL_EXAGGERATION .* h
@@ -49,7 +52,7 @@ sf = mesh!(ls, points, triangles; color = h, colormap = relief, colorrange = (VM
 Colorbar(fig, sf; bbox = BBox(616, 630, 150, 450), ticks = -8:4:4, ticklabelsize = 12)
 Label(fig, "Elevation [km]"; bbox = BBox(573, 673, 454, 470), fontsize = 12)  # title on top, as in VTK
 thousands(n) = replace(string(n), r"(?<=\d)(?=(\d{3})+$)" => ",")
-Label(fig[1, 1], "Relief exaggerated $(VERTICAL_EXAGGERATION)× on $(thousands(length(h))) cells · " *
+Label(fig[1, 1], "E3SM relief exaggerated $(VERTICAL_EXAGGERATION)× on $(thousands(length(h))) columns · " *
                  "camera over $(Int(abs(CAMERA_LON)))°W, $(Int(abs(CAMERA_LAT)))°S";
     halign = :left, valign = :top, padding = (4, 0, 0, 4), fontsize = 12, tellwidth = false, tellheight = false)
 eye = CAMERA_DISTANCE .* Vec3f(cosd(CAMERA_LAT) * cosd(CAMERA_LON), cosd(CAMERA_LAT) * sind(CAMERA_LON), sind(CAMERA_LAT))

@@ -13,6 +13,9 @@
   `heatmap_unstructured.py`, …), each with Data and Figure sections; all synthetic data and meshes
   in one `synthetic_data` module per language; images in `images/python/` and `images/julia/`.
   Every figure has a structured-grid and an MPAS-like unstructured-mesh version.
+- 2026-12-04: the four globe examples plot real model data: GFDL-ESM4 (CMIP6 on Google Cloud) for the
+  structured ones, E3SM (oQU240 MPAS-Ocean mesh, ne30pg2 topography; E3SM's LCRC data server) for
+  the unstructured ones. Download scripts in `examples/gallery/data/`; CI downloads before rendering.
 - 2026-12-03: OCDStyle 0.3.0 matches the matplotlib styles more closely (padding 0.1 in, spine and
   tick sizes, colorbar outline, legend spacing, GeoAxis title) and uses 3D lighting fitted to
   PyVista renders (key light 40° up, 10° right; two-sided, like VTK).
