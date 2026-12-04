@@ -66,11 +66,11 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libosmesa6 libegl1
       - run: pip install . cartopy pyvista
       - name: Render
-        run: for f in examples/gallery/python/0*.py; do echo "== $f"; python "$f"; done
+        run: for f in examples/gallery/python/*.py; do [ "$(basename "$f")" = synthetic_data.py ] && continue; echo "== $f"; python "$f"; done
       - uses: actions/upload-artifact@v4
         with:
           name: gallery-python
-          path: examples/gallery/images/python_*.png
+          path: examples/gallery/images/python/*.png
 
   gallery-julia:
     runs-on: ubuntu-latest
@@ -85,8 +85,8 @@ jobs:
         run: julia --project=. -e 'using Pkg; Pkg.develop(path="../../../julia/OCDStyle"); Pkg.instantiate()'
       - name: Render
         working-directory: examples/gallery/julia
-        run: for f in 0*.jl; do echo "== $f"; xvfb-run -a -s "-screen 0 1600x1200x24" julia --project=. "$f"; done
+        run: for f in *.jl; do [ "$f" = synthetic_data.jl ] && continue; echo "== $f"; xvfb-run -a -s "-screen 0 1600x1200x24" julia --project=. "$f"; done
       - uses: actions/upload-artifact@v4
         with:
           name: gallery-julia
-          path: examples/gallery/images/julia_*.png
+          path: examples/gallery/images/julia/*.png
