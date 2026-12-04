@@ -42,9 +42,13 @@ a display (matplotlib picks its non-interactive backend; CairoMakie needs no dis
 `install.sh` there only if another program, such as LibreOffice or Inkscape, needs the fonts. For the
 3D examples on a headless machine, see [`examples/gallery/`](examples/gallery/README.md#running-the-scripts).
 
-When you send a deck to another computer (conference laptop, collaborator), embed the fonts:
-PowerPoint ▸ Settings ▸ Save ▸ **Embed fonts in the file**. Otherwise PowerPoint substitutes
-another font and line breaks can change.
+Decks made from the templates already have PowerPoint's **Embed fonts in the file** option
+turned on (all characters, so a collaborator can edit the text too). When you save, PowerPoint
+copies the fonts from your Mac into the deck, so it looks the same on a conference laptop or a
+collaborator's computer. This needs the fonts installed with `install.sh`, and it adds about
+1–2 MB to the file. For a deck that didn't start from a template, turn it on in
+PowerPoint ▸ Settings ▸ Save. Keynote doesn't embed fonts, so export to PDF when presenting a
+Keynote deck elsewhere.
 
 ## Colors
 
