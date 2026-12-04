@@ -62,7 +62,7 @@ thousands(n) = replace(string(n), r"(?<=\d)(?=(\d{3})+$)" => ",")
 # --- Figure (as in globe_map.jl) ------------------------------------------------------------------------
 fig = Figure()
 ga = GeoAxis(fig[1, 1]; width = 185, height = 185, dest = "+proj=ortho +lon_0=$(CAMERA_LON) +lat_0=$(CAMERA_LAT)",
-    title = "E3SM oQU240 · camera over $(Int(abs(CAMERA_LON)))°W, $(Int(CAMERA_LAT))°N · $(thousands(length(sst))) cells", titlefont = :regular,
+    title = "E3SM oQU240 · camera over $(Int(abs(CAMERA_LON)))°W, $(Int(CAMERA_LAT))°N · $(thousands(length(sst))) cells", titlefont = :regular, titlealign = :left,
     xticks = -180:30:180, yticks = -60:30:60, xticklabelsvisible = false, yticklabelsvisible = false,
     xgridcolor = (COLORS.muted, 0.6), ygridcolor = (COLORS.muted, 0.6), xgridwidth = 0.3, ygridwidth = 0.3)
 cmap, crange = cgrad(:RdYlBu; rev = true), (-2, 30)
