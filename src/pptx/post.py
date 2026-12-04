@@ -4,6 +4,8 @@
 - adds a slide-number field to every layout except those in NO_NUMBER, as a plain
   text box, so it shows on every slide, including slides added later in PowerPoint
 - renames pptxgenjs's DEFAULT layout
+- turns on "Embed fonts in the file" (all characters, so collaborators can edit), which
+  decks made from the template inherit
 - writes both <name>.pptx and <name>.potx
 """
 import re
@@ -44,6 +46,12 @@ def number_box(sid, color, cx, cy):
             f'<a:solidFill><a:srgbClr val="{color}"/></a:solidFill></a:rPr><a:t>‹#›</a:t></a:fld></a:p></p:txBody></p:sp>')
 
 
+def embed_fonts(pres):
+    """Set PowerPoint's "Embed fonts in the file" option, embedding all characters."""
+    pres = re.sub(r'\s(embedTrueTypeFonts|saveSubsetFonts)="[^"]*"', "", pres)
+    return pres.replace("<p:presentation ", '<p:presentation embedTrueTypeFonts="1" ', 1)
+
+
 def process(src, out_stem, pal, theme_name):
     zin = zipfile.ZipFile(src)
     entries = [(i.filename, zin.read(i.filename)) for i in zin.infolist()]
@@ -66,6 +74,8 @@ def process(src, out_stem, pal, theme_name):
                         sid = max([int(i) for i in re.findall(r'<p:cNvPr id="(\d+)"', x)] or [1]) + 1
                         x = x.replace("</p:spTree>", number_box(sid, "A6A6A6" if dark else muted, cx, cy) + "</p:spTree>", 1)
                     d = x.encode()
+                elif fn == "ppt/presentation.xml":
+                    d = embed_fonts(d.decode()).encode()
                 elif potx and fn == "[Content_Types].xml":
                     d = d.replace(b"presentationml.presentation.main+xml", b"presentationml.template.main+xml")
                 z.writestr(fn, d)

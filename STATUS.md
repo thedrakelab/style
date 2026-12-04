@@ -20,10 +20,15 @@
   tick sizes, colorbar outline, legend spacing, GeoAxis title) and uses 3D lighting fitted to
   PyVista renders (key light 40° up, 10° right; two-sided, like VTK).
   mplstyles: tick width = spine width.
+- 2026-12-04: setup docs written for macOS (PowerPoint, fonts) and remote Linux (figures only);
+  Windows instructions dropped. The PowerPoint templates now have "Embed fonts in the file" on
+  (`embedTrueTypeFonts`, all characters), set in `src/pptx/post.py`.
 
 ## Not yet tested
 - The Julia/Makie package passes CI but hasn't been used for real figures yet.
 - The LuaLaTeX `[fonts]` path of `ocdstyle.sty` (pdfLaTeX and XeLaTeX pass).
 - Makie math: ∫ limits sit above/below the sign rather than to the right (MathTeXEngine layout);
   `\mathcal{F}` renders bold, so use the character ℱ directly.
-- The templates in real PowerPoint (so far only rendered in LibreOffice).
+- The templates in real PowerPoint (so far only rendered in LibreOffice), including the
+  Save as Template / Browse Themes steps in the README on PowerPoint for Mac, and that a deck made
+  from the template keeps the embed-fonts setting.
