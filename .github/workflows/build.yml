@@ -54,3 +54,39 @@ jobs:
         with:
           name: makie-examples
           path: examples/out/
+
+  # Renders the figure gallery (examples/gallery) to check that every script still runs. The
+  # committed PNGs come from a real GPU; these software-rendered ones are uploaded for comparison.
+  gallery-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y libosmesa6 libegl1
+      - run: pip install . cartopy pyvista
+      - name: Render
+        run: for f in examples/gallery/python/0*.py; do echo "== $f"; python "$f"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gallery-python
+          path: examples/gallery/images/python_*.png
+
+  gallery-julia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with: { version: "1" }
+      - uses: julia-actions/cache@v2
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
+      - name: Install
+        working-directory: examples/gallery/julia
+        run: julia --project=. -e 'using Pkg; Pkg.develop(path="../../../julia/OCDStyle"); Pkg.instantiate()'
+      - name: Render
+        working-directory: examples/gallery/julia
+        run: for f in 0*.jl; do echo "== $f"; xvfb-run -a -s "-screen 0 1600x1200x24" julia --project=. "$f"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gallery-julia
+          path: examples/gallery/images/julia_*.png

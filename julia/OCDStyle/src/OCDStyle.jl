@@ -12,14 +12,15 @@ save("fig.pdf", fig)    # 1 Makie unit = 1 pt, so sizes match the slide template
 ```
 
 The theme also sets Times-style math for `L"..."` strings (see [`jpo_math_fonts`](@ref)) and
-saves PNGs at 300 dpi (`:paper`) or 200 dpi (the rest), like the matplotlib styles.
+saves PNGs at 300 dpi (`:paper`) or 200 dpi (the rest), like the matplotlib styles. Spines, ticks,
+colorbar outlines and legend spacing match the matplotlib styles too.
 
 Colors, cycle and sizes are generated from the style repo's `palette.yml` (see `palette.jl`).
 """
 module OCDStyle
 
 using Colors: @colorant_str
-using Makie: Theme
+using Makie: Theme, RGBf, Vec3f
 using MathTeXEngine: MathTeXEngine, FontFamily, set_texfont_family!
 using MathTeXEngine.FreeTypeAbstraction: FTFont, glyph_index
 
@@ -89,10 +90,16 @@ function ocd_theme(kind::Symbol = :slides; jpo_math::Bool = true)
     bg = dark ? colorant"#000000" : colorant"#FFFFFF"
     lw = kind === :paper ? 1.2 : kind === :poster ? 3.5 : 2.5
     size = figsize(kind === :paper ? :agu_single_column : kind === :poster ? :poster_column : :slide_full)
+    # Spines, ticks and spacing follow the matplotlib styles (matplotlib's defaults, in points),
+    # so the same figure looks the same from Python and Julia.
+    alw = kind === :paper ? 0.8 : 1.2   # axis line width, = axes.linewidth
+    em = sz.tick                         # matplotlib sizes legend spacing in units of the font size
     axis = (; xlabelsize = sz.label, ylabelsize = sz.label, titlesize = sz.title,
         xticklabelsize = sz.tick, yticklabelsize = sz.tick, titlefont = :regular,
         xgridvisible = false, ygridvisible = false, topspinevisible = false, rightspinevisible = false,
         bottomspinecolor = sub, leftspinecolor = sub, xtickcolor = sub, ytickcolor = sub,
+        spinewidth = alw, xtickwidth = alw, ytickwidth = alw, xticksize = 3.5, yticksize = 3.5,
+        xticklabelpad = 3.5, yticklabelpad = 3.5, xlabelpadding = 4, ylabelpadding = 4, titlegap = 6,
         xlabelcolor = fg, ylabelcolor = fg, xticklabelcolor = fg, yticklabelcolor = fg, titlecolor = fg,
         backgroundcolor = bg)
     return Theme(;
@@ -106,10 +113,26 @@ function ocd_theme(kind::Symbol = :slides; jpo_math::Bool = true)
         linewidth = lw,
         Axis = axis,
         Lines = (; linewidth = lw),
-        Legend = (; framevisible = false, labelsize = sz.tick, labelcolor = fg),
+        GeoAxis = (; titlesize = sz.title, titlefont = :regular, titlecolor = fg, titlegap = 6),
+        Legend = (; framevisible = false, labelsize = sz.tick, labelcolor = fg,
+            patchsize = (2em, 0.7em), rowgap = 0.5em, colgap = 2em, patchlabelgap = 0.8em,
+            padding = 0.4em, margin = ntuple(_ -> 0.5em, 4)),
+        # Like savefig.pad_inches (0.1 in). Makie keeps the figure size rather than cropping to
+        # the content, so a little padding stands in for bbox_inches = "tight".
+        figure_padding = 7,
+        # 3D lighting like VTK/ParaView's default light kit: a key light 40° above the camera and
+        # 10° to its right, with ambient light standing in for the kit's fill and head lights.
+        # Fitted to PyVista renders of the gallery's 3D figures. Back faces are lit too (VTK's
+        # two-sided lighting), so the insides of translucent isosurfaces don't render dark.
+        ambient = RGBf(0.3, 0.3, 0.3), light_color = RGBf(0.58, 0.58, 0.58),
+        light_direction = Vec3f(-0.13, -0.64, -0.75), camera_relative_light = true,
+        Mesh = (; backlight = 1.0f0), Surface = (; backlight = 1.0f0),
         CairoMakie = (; px_per_unit = (kind === :paper ? 300 : 200) / 72, pt_per_unit = 1),
+        GLMakie = (; px_per_unit = (kind === :paper ? 300 : 200) / 72),
         Colorbar = (; labelsize = sz.label, ticklabelsize = sz.tick, labelcolor = fg,
-            ticklabelcolor = fg, tickcolor = sub, spinewidth = 0),
+            ticklabelcolor = fg, tickcolor = sub, tickwidth = alw, ticksize = 3.5, ticklabelpad = 3.5,
+            labelpadding = 4, spinewidth = alw, topspinecolor = sub, bottomspinecolor = sub,
+            leftspinecolor = sub, rightspinecolor = sub),
     )
 end
 

@@ -35,6 +35,8 @@ ytick.labelcolor: 1D2733
 axes.spines.top: False
 axes.spines.right: False
 axes.linewidth: 0.8
+xtick.major.width: 0.8
+ytick.major.width: 0.8
 axes.grid: False
 grid.color: DDE3E9
 axes.prop_cycle: cycler('color', ['0064A4', 'C62828', '00836A', 'B27C00', '862D5D', '5AA9DE', '5B6876'])
