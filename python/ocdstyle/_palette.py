@@ -15,7 +15,6 @@ COLORS = {
     'id_gold': '#FFD200',
     'id_ice': '#FFFFFF',
     'id_navy': '#0B1E33',
-    'id_teal': '#0B6E79',
     'id_teal_deep': '#0B4F6C',
     'id_teal_light': '#7FD1E3',
     'warm': '#C62828',

@@ -21,7 +21,7 @@ Build tooling stays in Python, plus the one Node dependency (pptxgenjs). Don't a
 
 | Change | Edit | Then |
 |---|---|---|
-| A color, font name, type size or figure size | `palette.yml` | `python src/check_colors.py` (for science colors), then build |
+| A color, font name, type size or figure size | `palette.yml` | `python src/check_colors.py` (for the plot colors), then build |
 | A slide layout or the example slides | `src/pptx/talk.js` | build |
 | The poster | `src/pptx/poster.js` | build |
 | matplotlib / Makie / LaTeX / CSS output | the matching function in `src/build.py` | build |
@@ -60,9 +60,8 @@ PowerPoint theme, adds slide numbers to the layouts, and saves the `.potx` copie
 
 ## Things that are easy to get wrong
 
-- **Science colors carry meaning** (see the README's Colors section). Changing what they *mean*
-  breaks every existing talk; adjust shades only, and keep `src/check_colors.py` passing
-  (color-blind separation and text contrast).
+- **Keep `src/check_colors.py` passing** when changing the plot colors (color-blind separation
+  and text contrast).
 - **UCI gold is never a text color on white.**
 - **PowerPoint previews in LibreOffice are approximate.** Before releasing a template change, open
   it in real PowerPoint.

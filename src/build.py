@@ -189,7 +189,7 @@ def build_latex(pal):
 \\RequirePackage{{xcolor}}
 \\RequirePackage{{iftex}}
 {defs}
-% Science colors, same meaning as on slides and in figures
+% Plot colors, as on slides and in figures
 \\newcommand{{\\warm}}[1]{{\\textcolor{{ocdwarm}}{{#1}}}}
 \\newcommand{{\\cold}}[1]{{\\textcolor{{ocdcold}}{{#1}}}}
 \\newcommand{{\\mixing}}[1]{{\\textcolor{{ocdmix}}{{#1}}}}

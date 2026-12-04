@@ -139,7 +139,7 @@ layout("Acknowledgments", ackObjs);
 layout("Questions", [
   { image: { path: logo("mark.png"), x: W - 1.1 - 3.5, y: (7.5 - 3.5) / 2, w: 3.5, h: 3.5 } },
   ph({ name: "title", type: "title", x: 0.9, y: 2.0, w: 7.0, h: 1.3, fontSize: 54, bold: true, color: C.text1, align: "left", valign: "bottom", margin: 0 }, "Thank you!"),
-  ph({ name: "body", type: "body", x: 0.9, y: 3.5, w: 7.0, h: 2.5, fontSize: 22, color: ID.teal, valign: "top", margin: 0 }, "Name\nEmail\nWebsite or code links"),
+  ph({ name: "body", type: "body", x: 0.9, y: 3.5, w: 7.0, h: 2.5, fontSize: 22, color: ID.blue, valign: "top", margin: 0 }, "Name\nEmail\nWebsite or code links"),
 ]);
 
 layout("Backup Divider", [
@@ -191,11 +191,11 @@ sl.addText([run("Insight: ", { color: C.accent1 }), run("the one thing to notice
 sl.addText([run("Author, "), run("Drake", { bold: true }), run(", Author (2025), "), run("GRL", { italic: true }), run(". DOI: 10.xxxx/xxxxx")], { placeholder: "citation" });
 
 sl = s("Figure + Annotations", "Results");
-sl.addText("Figure with process labels in the lab's science colors", { placeholder: "title" });
+sl.addText("Figure with colored labels", { placeholder: "title" });
 sl.addText([
-  run("Warming / heat flux", { color: C.accent1, breakLine: true, paraSpaceAfter: 14 }),
-  run("Cooling / advection", { color: C.accent2, breakLine: true, paraSpaceAfter: 14 }),
-  run("Mixing", { color: C.accent3 }),
+  run("First label", { color: C.accent1, breakLine: true, paraSpaceAfter: 14 }),
+  run("Second label", { color: C.accent2, breakLine: true, paraSpaceAfter: 14 }),
+  run("Third label", { color: C.accent3 }),
 ], { placeholder: "notes" });
 
 sl = s("Text + Figure", "Results");
