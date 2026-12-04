@@ -1,25 +1,31 @@
 # A lat/lon field drawn on the globe, seen from a chosen camera position.
 #
 # An orthographic projection is the view of a sphere from far away, so the camera is set by the
-# longitude and latitude it looks down on.
+# longitude and latitude it looks down on. The data are GFDL-ESM4's sea surface temperature on its
+# 1° x 1° regridded ocean grid.
 #
-# Your own data: replace the Data section, e.g.
+# Your own data: point the Data section at your own file; any lon/lat grid works, e.g.
 #     ds = NCDataset("sst.nc"); lon, lat, sst = ds["lon"][:], ds["lat"][:], ds["sst"][:, :]    # sst[lon, lat]
 #
-#   julia --project=. globe_map.jl    # from examples/gallery/julia
-using CairoMakie, GeoMakie, OCDStyle
+#   python ../data/download_gfdl_esm4.py   # once
+#   julia --project=. globe_map.jl         # from examples/gallery/julia
+using CairoMakie, GeoMakie, NCDatasets, OCDStyle
 import GeoInterface as GI, GeometryOps as GO
-include("synthetic_data.jl")
 
 set_theme!(ocd_theme(:paper))
+DATA = joinpath(@__DIR__, "..", "data")
 OUT = joinpath(@__DIR__, "..", "images", "julia")
 
 const CAMERA_LON, CAMERA_LAT = -30.0, 20.0  # the point on Earth directly below the camera
 
-# --- Data (synthetic; replace with your own) --------------------------------------------------------
-lon = range(-180, 180; length = 361)
-lat = range(-90, 90; length = 181)
-sst = sea_surface_temperature.(lon, lat')  # °C, size (lon, lat)
+# --- Data: GFDL-ESM4 SST, 2014 mean (from ../data/download_gfdl_esm4.py) -------------------------------
+ds = NCDataset(joinpath(DATA, "gfdl_esm4_sst.nc"))
+lon, lat = ds["lon"][:], ds["lat"][:]
+sst = nomissing(ds["tos"][:, :], NaN)  # °C, size (lon, lat), NaN over land
+close(ds)
+lon = ifelse.(lon .> 180, lon .- 360, lon)  # 0–360° to -180–180°, so the map has no seam
+order = sortperm(lon)
+lon, sst = lon[order], sst[order, :]
 
 # --- Land, clipped to the near side ----------------------------------------------------------------------
 # The edge of the hemisphere the camera sees, as lon/lat points (valid for CAMERA_LAT > 0, where
@@ -33,7 +39,7 @@ land = reduce(vcat, clip.(GeoMakie.land()))
 # --- Figure ---------------------------------------------------------------------------------------------
 fig = Figure()
 ga = GeoAxis(fig[1, 1]; width = 185, height = 185, dest = "+proj=ortho +lon_0=$(CAMERA_LON) +lat_0=$(CAMERA_LAT)",
-    title = "Camera over $(Int(abs(CAMERA_LON)))°W, $(Int(CAMERA_LAT))°N", titlefont = :regular,
+    title = "GFDL-ESM4, 2014 · camera over $(Int(abs(CAMERA_LON)))°W, $(Int(CAMERA_LAT))°N", titlefont = :regular,
     xticks = -180:30:180, yticks = -60:30:60, xticklabelsvisible = false, yticklabelsvisible = false,
     xgridcolor = (COLORS.muted, 0.6), ygridcolor = (COLORS.muted, 0.6), xgridwidth = 0.3, ygridwidth = 0.3)
 sf = surface!(ga, lon, lat, sst; shading = NoShading, colormap = Reverse(:RdYlBu), colorrange = (-2, 30))

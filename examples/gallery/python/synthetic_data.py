@@ -1,16 +1,14 @@
 """Synthetic data for the gallery: stand-ins for loading your own files.
 
-Every gallery script gets its data from here, so the scripts themselves are just "data in,
-figure out". To plot your own data, replace the call to this module in a script's "Data" section
-with your own loading code (each script's docstring shows an example).
+The gallery scripts that don't plot model data get their data from here, so the scripts
+themselves are just "data in, figure out". To plot your own data, replace the call to this module
+in a script's "Data" section with your own loading code (each script's docstring shows an example).
 
 Fields (the same formulas in synthetic_data.jl):
     sst_anomaly_timeseries()          monthly SST anomaly, 1980-2024 [K]
     potential_temperature(lat, z)     a thermocline bowl over cold abyssal water [°C]
-    sea_surface_temperature(lon, lat) warm tropics with mesoscale-like wiggles [°C]
     seafloor_height(x, y)             a ridge flank with abyssal hills and a canyon [km]
     tracer(x, y, z)                   a tracer blob spreading over that seafloor
-    elevation(lon, lat)               Earth-like land, seafloor and ice heights [km]
 
 Meshes, for the unstructured examples:
     mpas_mesh(level)                  a quasi-uniform hexagonal mesh on the sphere, like MPAS-Ocean's
@@ -35,12 +33,6 @@ def potential_temperature(lat, z):
     return 1 + 25 * np.cos(np.deg2rad(lat)) ** 2 * np.exp(z / (600 + 400 * np.cos(np.deg2rad(2 * lat)) ** 2))
 
 
-def sea_surface_temperature(lon, lat):
-    """Sea surface temperature [°C]: an equatorial maximum with mesoscale-like wiggles."""
-    lam, phi = np.deg2rad(lon), np.deg2rad(lat)
-    return 29 * np.cos(phi) ** 2 - 1 + 1.2 * np.sin(3 * lam) * np.cos(phi) + 0.6 * np.sin(8 * lam) * np.sin(6 * phi)
-
-
 def seafloor_height(x, y):
     """Seafloor height [km] at x, y [km]: a ridge flank with ridge-parallel abyssal hills and a canyon."""
     flank = -5.0 + 2.6 * (x / 200) ** 2
@@ -60,23 +52,6 @@ def tracer(x, y, z):
     canyon_axis = np.exp(-(((y - 60 - 6 * np.sin(2 * np.pi * x / 90)) / 5) ** 2))
     plume = 0.06 * canyon_axis * np.exp(-(((z - floor - 0.3) / 0.25) ** 2)) * np.exp(-(((x - 110) / 45) ** 2))
     return (blob + plume) * 0.5 * (1 + np.tanh((z - floor) / 0.04))  # none inside the seafloor
-
-
-def elevation(lon, lat):
-    """Height of land, seafloor and ice [km]: continents, a mid-ocean ridge, trenches, an ice dome."""
-    lam, phi = np.deg2rad(lon), np.deg2rad(lat)
-    continents = (0.6 * np.cos(phi) * np.cos(2 * (lam - 0.5)) + 0.4 * np.sin(2 * phi) * np.sin(lam + 1)
-                  + 0.3 * np.cos(3 * lam) * np.cos(phi) ** 2 + 2.0 * np.exp(-(((phi + np.pi / 2) / 0.45) ** 2)))
-    land = 0.5 * (1 + np.tanh((continents - 0.35) / 0.06))  # 0 = ocean, 1 = land
-    ocean = 1 - land
-    # A mid-ocean ridge that meanders and is offset by fracture zones every 10° of latitude
-    ridge_lon = -0.4 + 0.35 * np.sin(2 * phi) + 0.04 * np.sign(np.sin(18 * phi))
-    ridge = 2.4 * np.exp(-(1 - np.cos(lam - ridge_lon)) / 0.003) * ocean
-    abyssal = 0.25 * np.sin(23 * (lam - ridge_lon)) * np.cos(7 * phi) * ocean * (1 - ridge / 2.4)
-    trench = -3.0 * np.exp(-(((continents - 0.27) / 0.025) ** 2)) * (np.sin(lam - 0.3) > 0)  # active margins
-    mountains = 1.8 * np.exp(-(((continents - 0.55) / 0.05) ** 2)) * (1 + 0.4 * np.sin(15 * lam) * np.sin(11 * phi))
-    ice = 3.5 * np.sqrt(np.clip(1 - ((phi + np.pi / 2) / np.deg2rad(28)) ** 2, 0, None))  # polar ice dome
-    return -4.8 * ocean + 0.4 * land + ridge + abyssal + trench + mountains * land + ice
 
 
 # --- Meshes -----------------------------------------------------------------------------------------

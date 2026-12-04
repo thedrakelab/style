@@ -1,15 +1,17 @@
-"""A field on an unstructured (MPAS-like) mesh drawn on the globe, from a chosen camera position.
+"""A field on an unstructured (MPAS) mesh drawn on the globe, from a chosen camera position.
 
 Each cell is drawn as a polygon of its corners (MPAS's verticesOnCell). Only cells on the near
-side of the globe are drawn, with corners past the horizon moved onto it.
+side of the globe are drawn, with corners past the horizon moved onto it. The data are sea surface
+temperature on E3SM's low-resolution oQU240 MPAS-Ocean mesh.
 
-Your own data: replace the Data section with MPAS output, e.g.
-    mesh = xr.open_dataset("output.nc")
-    sst = mesh.temperature.isel(Time=0, nVertLevels=0).values
-    (and subtract 1 from verticesOnCell, since MPAS counts from 1)
+Your own data: point the Data section at your own MPAS-Ocean output, e.g.
+    ds = xr.open_dataset("output.nc").isel(Time=0)
+    sst = ds.temperature.isel(nVertLevels=0).values
+    (the mesh variables are in the output file, or in the mesh file named in its attributes)
 
-    pip install "ocdstyle @ git+https://github.com/thedrakelab/style" cartopy
-    python globe_map_unstructured.py     # the first run downloads Natural Earth coastlines
+    pip install "ocdstyle @ git+https://github.com/thedrakelab/style" cartopy xarray netCDF4
+    python ../data/download_e3sm.py       # once
+    python globe_map_unstructured.py      # the first run downloads Natural Earth coastlines
 """
 from pathlib import Path
 
@@ -17,20 +19,23 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import matplotlib.pyplot as plt
 import numpy as np
+import xarray as xr
 from matplotlib.collections import PolyCollection
 
 import ocdstyle
-import synthetic_data
 
 ocdstyle.use("paper")
 C = ocdstyle.COLORS
+DATA = Path(__file__).resolve().parents[1] / "data"
 OUT = Path(__file__).resolve().parents[1] / "images" / "python"
 
 CAMERA_LON, CAMERA_LAT = -30.0, 20.0  # the point on Earth directly below the camera
 
-# --- Data (synthetic; replace with your own) --------------------------------------------------------
-mesh = synthetic_data.mpas_mesh(level=5)  # ~240-km cells
-sst = synthetic_data.sea_surface_temperature(np.rad2deg(mesh["lonCell"]), np.rad2deg(mesh["latCell"]))  # °C
+# --- Data: E3SM's oQU240 ocean mesh and its SST (from ../data/download_e3sm.py) ----------------------
+ds = xr.open_dataset(DATA / "e3sm_oQU240_ocean.nc")
+mesh = {v: ds[v].values for v in ("lonCell", "latCell", "lonVertex", "latVertex", "nEdgesOnCell", "verticesOnCell")}
+mesh["verticesOnCell"] = mesh["verticesOnCell"] - 1  # MPAS counts from 1, Python from 0
+sst = ds.sst.values  # °C, one value per cell
 
 
 # --- Cells on the near side, as polygons in the map projection ------------------------------------------
@@ -65,5 +70,5 @@ ax.gridlines(color=C["muted"], linewidth=0.3, alpha=0.6, xlocs=range(-180, 181, 
 ax.set_global()
 ax.spines["geo"].set_edgecolor(C["muted"])
 fig.colorbar(pc, ax=ax, shrink=0.8, pad=0.04, label="SST [°C]")
-ax.set_title(f"Camera over {abs(CAMERA_LON):.0f}°W, {CAMERA_LAT:.0f}°N · {sst.size} cells")
+ax.set_title(f"E3SM oQU240 · camera over {abs(CAMERA_LON):.0f}°W, {CAMERA_LAT:.0f}°N · {sst.size:,} cells")
 fig.savefig(OUT / "globe_map_unstructured.png")

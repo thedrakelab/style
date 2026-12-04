@@ -7,9 +7,11 @@ own data.
 Every script has the same shape:
 
 1. **Header**: what the figure shows, and an example of loading your own data in its place.
-2. **Data**: the arrays the figure needs. Here they come from `synthetic_data`
-   ([`.py`](python/synthetic_data.py), [`.jl`](julia/synthetic_data.jl)), so the scripts run on
-   their own without downloading anything. Replace this section with your own loading code.
+2. **Data**: the arrays the figure needs. Replace this section with your own loading code.
+   The globe examples read real model output: GFDL-ESM4 on a regular grid and E3SM on its
+   unstructured meshes (see [Model data](#model-data)). The others use `synthetic_data`
+   ([`.py`](python/synthetic_data.py), [`.jl`](julia/synthetic_data.jl)), so they run without
+   downloading anything.
 3. **Figure**: the plotting, which stays the same with real data.
 
 Each figure comes in two versions: one for data on a **structured grid** (a regular lon-lat or
@@ -42,6 +44,7 @@ meridian passes through, so the columns have the uneven widths of the cells it c
 
 ## A field on the globe, from a chosen camera position
 
+Sea surface temperature from GFDL-ESM4 (1° grid) and from E3SM's oQU240 MPAS-Ocean mesh.
 An orthographic projection is the view of a sphere from far away, so the camera is set by the
 longitude and latitude it looks down on (`CAMERA_LON`, `CAMERA_LAT`). On an unstructured mesh, each
 cell is drawn as a polygon of its corners, and only cells on the near side are drawn.
@@ -72,14 +75,36 @@ the wedges directly; the Julia version splits each wedge into three tetrahedra a
 
 ## 3D surface on the sphere: relief with vertical exaggeration
 
-Ocean depths and ice-sheet heights are a few kilometers on a 6371-km sphere, so the radius is
-`R + VERTICAL_EXAGGERATION * elevation`. The camera is set by the longitude and latitude it looks
-down on and by its distance from Earth's center.
+Seafloor and land heights from GFDL-ESM4 (1° grid) and from E3SM (its unstructured ne30pg2
+atmosphere grid, with ocean depths from its oQU240 ocean mesh). Ocean depths and ice-sheet heights
+are a few kilometers on a 6371-km sphere, so the radius is `R + VERTICAL_EXAGGERATION * elevation`.
+The camera is set by the longitude and latitude it looks down on and by its distance from Earth's
+center.
 
 | | Python | Julia |
 |---|---|---|
 | Structured grid<br>[`.py`](python/globe_relief_3d.py) · [`.jl`](julia/globe_relief_3d.jl) | ![](images/python/globe_relief_3d.png) | ![](images/julia/globe_relief_3d.png) |
 | Unstructured mesh<br>[`.py`](python/globe_relief_3d_unstructured.py) · [`.jl`](julia/globe_relief_3d_unstructured.jl) | ![](images/python/globe_relief_3d_unstructured.png) | ![](images/julia/globe_relief_3d_unstructured.png) |
+
+## Model data
+
+The globe examples plot low-resolution output from two Earth system models. Download it once with
+the scripts in [`data/`](data/), which write small netCDF files there (git ignores them):
+
+```bash
+pip install xarray zarr fsspec aiohttp requests netCDF4 scipy
+python data/download_gfdl_esm4.py   # GFDL-ESM4, from the public CMIP6 archive on Google Cloud (~1 MB)
+python data/download_e3sm.py        # E3SM input files, from E3SM's public data server (~40 MB)
+```
+
+- **GFDL-ESM4** (historical run, regridded to 1° x 1°): sea surface temperature (2014 mean), ocean
+  depth and land surface height.
+- **E3SM**: the oQU240 MPAS-Ocean mesh (7,153 cells, ~240 km apart) with its bathymetry and initial
+  sea surface temperature, and the land surface height on the ne30pg2 atmosphere grid (21,600
+  columns, ~1°). The script also triangulates the atmosphere columns, which don't come with a mesh.
+
+The plotting scripts only read these files, so to plot your own model output, change the file
+name and variable names in a script's Data section.
 
 ## About the unstructured meshes
 
@@ -99,8 +124,8 @@ The recurring trick: values live at cell centers, and the triangles joining neig
 ## Running the scripts
 
 ```bash
-# Python (from examples/gallery/python)
-pip install "ocdstyle @ git+https://github.com/thedrakelab/style" cartopy pyvista
+# Python (from examples/gallery/python; the globe examples need the model data, see above)
+pip install "ocdstyle @ git+https://github.com/thedrakelab/style" cartopy pyvista xarray netCDF4
 python line.py                 # writes examples/gallery/images/python/line.png
 
 # Julia (from examples/gallery/julia)

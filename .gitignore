@@ -8,3 +8,7 @@ dist/*.whl
 examples/out/
 julia/OCDStyle/Manifest.toml
 examples/gallery/julia/Manifest.toml
+
+# Downloaded model data (see examples/gallery/data/download_*.py)
+examples/gallery/data/*.nc
+examples/gallery/data/downloads/
