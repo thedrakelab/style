@@ -12,5 +12,7 @@ included: Regular, Italic, Semibold, Semibold Italic, Bold, Bold Italic. TeX Gyr
 (the Polish TeX Users Group); it's only used inside the Makie package, so `install.sh` skips it.
 matplotlib figures use matplotlib's built-in STIX fonts for math, which are also Times-style.
 
-Install with `./install.sh` (macOS/Linux). On Windows, select the `.ttf` files, right-click,
-and choose **Install**.
+Install with `./install.sh`: it copies the fonts to `~/Library/Fonts` on macOS and
+`~/.local/share/fonts` on Linux (then refreshes the font cache with `fc-cache`). On remote Linux
+machines that only make figures you can skip it, because the Python and Julia packages load the
+fonts themselves.
